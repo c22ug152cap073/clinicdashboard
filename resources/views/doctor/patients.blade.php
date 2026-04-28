@@ -91,6 +91,22 @@
         </div>
     </form>
 </div>
+{{-- Export and Table --}}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 1rem;">
+    <div class="export-label" style="font-size: 0.82rem; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; display: flex; align-items: center; gap: 0.5rem;">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+        Download Records
+    </div>
+    <div style="display: flex; gap: 0.75rem;">
+        <a href="{{ route('doctor.patients.export.excel', request()->all()) }}" class="btn-export btn-excel">
+            <i class="bi bi-file-earmark-spreadsheet me-2"></i> Excel
+        </a>
+        <a href="{{ route('doctor.patients.export.pdf', request()->all()) }}" class="btn-export btn-pdf">
+            <i class="bi bi-file-earmark-pdf me-2"></i> PDF
+        </a>
+    </div>
+</div>
+
 <div class="glass-card p-0 overflow-hidden">
     <div class="table-responsive">
         <table class="table table-hover align-middle mb-0">

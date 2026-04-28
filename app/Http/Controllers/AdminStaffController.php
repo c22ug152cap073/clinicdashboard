@@ -5,6 +5,9 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use App\Exports\StaffExport;
+use Maatwebsite\Excel\Facades\Excel;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class AdminStaffController extends Controller
 {
@@ -19,6 +22,7 @@ class AdminStaffController extends Controller
         $request->validate([
             'name' => 'required|string|max:255',
             'login_id' => 'required|string|unique:users,login_id',
+            'email' => 'required|email|unique:users,email',
             'password' => 'required|string|min:6',
             'role' => 'required|in:doctor,receptionist',
             'specialization' => 'required_if:role,doctor|nullable|string|max:255',
@@ -27,7 +31,7 @@ class AdminStaffController extends Controller
         User::create([
             'name' => $request->name,
             'login_id' => $request->login_id,
-            'email' => $request->login_id . '@clinic.com', // Placeholder email
+            'email' => $request->email,
             'password' => Hash::make($request->password),
             'role' => $request->role,
             'specialization' => $request->specialization,
@@ -44,6 +48,7 @@ class AdminStaffController extends Controller
         $rules = [
             'name' => 'required|string|max:255',
             'login_id' => 'required|string|unique:users,login_id,' . $id,
+            'email' => 'required|email|unique:users,email,' . $id,
             'role' => 'required|in:doctor,receptionist',
             'specialization' => 'required_if:role,doctor|nullable|string|max:255',
         ];
@@ -57,6 +62,7 @@ class AdminStaffController extends Controller
         $data = [
             'name' => $request->name,
             'login_id' => $request->login_id,
+            'email' => $request->email,
             'role' => $request->role,
             'specialization' => $request->role === 'doctor' ? $request->specialization : null,
             'is_available' => $request->role === 'doctor' ? ($user->is_available ?? true) : false,
@@ -79,5 +85,24 @@ class AdminStaffController extends Controller
         }
         $user->delete();
         return redirect()->back()->with('status', 'Staff member removed successfully.');
+    }
+
+    /**
+     * Export staff to Excel.
+     */
+    public function exportExcel()
+    {
+        return Excel::download(new StaffExport(), 'staff_directory_' . now()->format('Y-m-d') . '.xlsx');
+    }
+
+    /**
+     * Export staff to PDF.
+     */
+    public function exportPdf()
+    {
+        $staff = User::whereIn('role', ['doctor', 'receptionist'])->orderBy('role', 'asc')->orderBy('name', 'asc')->get();
+        $pdf = Pdf::loadView('dashboard.staff_pdf', compact('staff'));
+        
+        return $pdf->download('staff_directory_' . now()->format('Y-m-d') . '.pdf');
     }
 }

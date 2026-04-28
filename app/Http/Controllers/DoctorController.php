@@ -4,6 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\Patient;
 use Illuminate\Http\Request;
+use App\Exports\DoctorPatientsExport;
+use Maatwebsite\Excel\Facades\Excel;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\View\View;
 
 class DoctorController extends Controller
@@ -106,25 +109,68 @@ class DoctorController extends Controller
         $patient = Patient::findOrFail($id);
         $files = $patient->report_file;
 
-        if (!$files || !is_array($files)) {
-            return redirect()->back()->with('error', 'No reports available to download.');
+        if (empty($files) || !is_array($files)) {
+            return redirect()->back()->with('error', 'No files found for this patient.');
         }
 
-        $zipName = 'patient_' . ($patient->patient_uid ?: $patient->id) . '_reports.zip';
-        $zipPath = storage_path('app/public/' . $zipName);
+        $zip = new \ZipArchive();
+        $fileName = 'patient_' . $patient->id . '_reports.zip';
+        $zipPath = storage_path('app/public/' . $fileName);
 
-        $zip = new \ZipArchive;
         if ($zip->open($zipPath, \ZipArchive::CREATE | \ZipArchive::OVERWRITE) === TRUE) {
             foreach ($files as $file) {
-                $fullPath = storage_path('app/public/' . $file);
-                if (file_exists($fullPath)) {
-                    $zip->addFile($fullPath, basename($file));
+                $filePath = storage_path('app/public/' . $file);
+                if (file_exists($filePath)) {
+                    $zip->addFile($filePath, basename($file));
                 }
             }
             $zip->close();
         }
 
         return response()->download($zipPath)->deleteFileAfterSend(true);
+    }
+
+    /**
+     * Export doctor's patients to Excel.
+     */
+    public function exportExcel(Request $request)
+    {
+        return Excel::download(new DoctorPatientsExport($request, auth()->id()), 'my_patients_' . now()->format('Y-m-d') . '.xlsx');
+    }
+
+    /**
+     * Export doctor's patients to PDF.
+     */
+    public function exportPdf(Request $request)
+    {
+        $query = Patient::query()->where('doctor_id', auth()->id())->latest();
+
+        if ($search = $request->get('search')) {
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                  ->orWhere('phone', 'like', "%{$search}%")
+                  ->orWhere('email', 'like', "%{$search}%")
+                  ->orWhere('health_problem', 'like', "%{$search}%");
+            });
+        }
+
+        if ($status = $request->get('status')) {
+            $isCompleted = ($status === 'completed');
+            $query->where('is_completed', $isCompleted);
+        }
+
+        if ($type = $request->get('type')) {
+            if ($type === 'new') {
+                $query->whereColumn('id', 'patient_uid');
+            } elseif ($type === 'returning') {
+                $query->whereColumn('id', '!=', 'patient_uid');
+            }
+        }
+
+        $patients = $query->get();
+        $pdf = Pdf::loadView('doctor.patients_pdf', compact('patients'));
+        
+        return $pdf->download('my_patients_' . now()->format('Y-m-d') . '.pdf');
     }
 
     public function report(Request $request, $id): View

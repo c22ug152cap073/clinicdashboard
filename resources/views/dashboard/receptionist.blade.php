@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'Reception — Patient Port Registry')
+@section('title', 'Book Appointment — Terminal')
 
 @section('content')
 <style>
@@ -97,7 +97,7 @@
 <div class="reception-card-modern">
     <div class="reception-header-band d-flex justify-content-between align-items-center">
         <div>
-            <h4 class="fw-bold m-0">Patient Port Registry</h4>
+            <h4 class="fw-bold m-0">Book Appointment Terminal</h4>
             <p class="small m-0 opacity-75">Staff: {{ $user->name }}</p>
         </div>
         <div class="text-end">
@@ -170,7 +170,7 @@
                     <div class="input-group-modern">
                         <i class="bi bi-person-fill"></i>
                         <input type="text" class="form-control form-control-modern @error('name') is-invalid @enderror"
-                            id="name" name="name" value="{{ old('name') }}" placeholder="Enter patient's legal name">
+                            id="name" name="name" value="{{ old('name') }}" placeholder="Enter patient's legal name" required>
                     </div>
                     @error('name')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
                 </div>
@@ -181,7 +181,7 @@
                         <div class="input-group-modern">
                             <i class="bi bi-telephone-fill"></i>
                             <input type="text" class="form-control form-control-modern @error('phone') is-invalid @enderror"
-                                id="phone" name="phone" value="{{ old('phone') }}" placeholder="+1 234 567 890">
+                                id="phone" name="phone" value="{{ old('phone') }}" placeholder="+1 234 567 890" required>
                         </div>
                         @error('phone')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
                     </div>
@@ -190,7 +190,7 @@
                         <div class="input-group-modern">
                             <i class="bi bi-envelope-fill"></i>
                             <input type="email" class="form-control form-control-modern @error('email') is-invalid @enderror"
-                                id="email" name="email" value="{{ old('email') }}" placeholder="patient@example.com">
+                                id="email" name="email" value="{{ old('email') }}" placeholder="patient@example.com" required>
                         </div>
                         @error('email')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
                     </div>
@@ -199,7 +199,7 @@
                         <div class="input-group-modern">
                             <i class="bi bi-calendar-event-fill"></i>
                             <input type="number" class="form-control form-control-modern @error('age') is-invalid @enderror"
-                                id="age" name="age" value="{{ old('age') }}" placeholder="Age">
+                                id="age" name="age" value="{{ old('age') }}" placeholder="Age" required>
                         </div>
                         @error('age')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
                     </div>

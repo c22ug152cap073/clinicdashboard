@@ -250,7 +250,41 @@
         ::-webkit-scrollbar-track { background: #f0f9ff; }
         ::-webkit-scrollbar-thumb { background: #bae6fd; border-radius: 10px; }
         ::-webkit-scrollbar-thumb:hover { background: #7dd3fc; }
-    </style>
+        /* Export Buttons Shared */
+    .btn-export {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.5rem 1.25rem;
+        border-radius: 12px;
+        font-size: 0.88rem;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        border: 1px solid transparent;
+    }
+    .btn-excel {
+        background: #f0fdf4;
+        color: #16a34a;
+        border-color: #bbf7d0;
+    }
+    .btn-excel:hover {
+        background: #16a34a;
+        color: #fff;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(22, 163, 74, 0.2);
+    }
+    .btn-pdf {
+        background: #fef2f2;
+        color: #dc2626;
+        border-color: #fecaca;
+    }
+    .btn-pdf:hover {
+        background: #dc2626;
+        color: #fff;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(220, 38, 38, 0.2);
+    }
+</style>
     @stack('styles')
 </head>
 <body>
@@ -271,19 +305,19 @@
                     <i class="bi bi-grid-1x2-fill"></i> Dashboard
                 </a>
                 <a href="{{ route('receptionist.dashboard') }}" class="nav-link-custom {{ request()->routeIs('receptionist.*') ? 'active' : '' }}">
-                    <i class="bi bi-front"></i> Reception Portal
+                    <i class="bi bi-front"></i> Book Appointment
                 </a>
                 <a href="{{ route('admin.staff.index') }}" class="nav-link-custom {{ request()->routeIs('admin.staff.*') ? 'active' : '' }}">
                     <i class="bi bi-people-fill"></i> Staff Members
                 </a>
                 <a href="{{ route('doctor.dashboard') }}" class="nav-link-custom {{ request()->routeIs('doctor.dashboard') ? 'active' : '' }}">
-                    <i class="bi bi-person-badge-fill"></i> Physician Portal
+                    <i class="bi bi-person-badge-fill"></i> Doctor Portal
                 </a>
                 <a href="{{ route('admin.patients.index') }}" class="nav-link-custom {{ request()->routeIs('admin.patients.*') ? 'active' : '' }}">
                     <i class="bi bi-file-earmark-medical-fill"></i> Medical Records
                 </a>
                 <a href="{{ route('admin.settings.index') }}" class="nav-link-custom {{ request()->routeIs('admin.settings.*') ? 'active' : '' }}">
-                    <i class="bi bi-gear-fill"></i> System Settings
+                    <i class="bi bi-gear-fill"></i> contact details
                 </a>
             @elseif(auth()->user()->role === 'doctor')
                 <a href="{{ route('doctor.dashboard') }}" class="nav-link-custom {{ request()->routeIs('doctor.dashboard') ? 'active' : '' }}">
@@ -297,7 +331,7 @@
                     <i class="bi bi-grid-fill"></i> New Patient Entry
                 </a>
                 <a href="{{ route('receptionist.dashboard', ['type' => 'old']) }}" class="nav-link-custom {{ request()->get('type') === 'old' ? 'active' : '' }}">
-                    <i class="bi bi-person-lines-fill"></i> Returning Patient
+                    <i class="bi bi-person-lines-fill"></i> old patient Entry
                 </a>
                 <a href="{{ route('receptionist.doctors.index') }}" class="nav-link-custom {{ request()->routeIs('receptionist.doctors.index') ? 'active' : '' }}">
                     <i class="bi bi-calendar2-check-fill"></i> Doctor Availability

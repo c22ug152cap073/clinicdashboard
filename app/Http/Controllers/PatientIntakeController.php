@@ -19,7 +19,7 @@ class PatientIntakeController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'phone' => ['required', 'string', 'max:32'],
-            'email' => ['required', 'email', 'max:255'],
+            'email' => ['required', 'email', 'max:255', 'unique:patients,email'],
             'age' => ['required', 'integer', 'min:0', 'max:150'],
             'health_problem' => ['required', 'string', 'max:5000'],
         ]);

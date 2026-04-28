@@ -7,6 +7,9 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
+use App\Exports\PatientsExport;
+use Maatwebsite\Excel\Facades\Excel;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class AdminPatientController extends Controller
 {
@@ -138,5 +141,47 @@ class AdminPatientController extends Controller
     {
         $patient = Patient::findOrFail($id);
         return view('doctor.report', compact('patient'));
+    }
+
+    /**
+     * Export patients to Excel.
+     */
+    public function exportExcel(Request $request)
+    {
+        return Excel::download(new PatientsExport($request), 'patients_records_' . now()->format('Y-m-d') . '.xlsx');
+    }
+
+    /**
+     * Export patients to PDF.
+     */
+    public function exportPdf(Request $request)
+    {
+        $query = Patient::query()->latest();
+
+        if ($search = $request->get('search')) {
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                  ->orWhere('phone', 'like', "%{$search}%")
+                  ->orWhere('email', 'like', "%{$search}%")
+                  ->orWhere('health_problem', 'like', "%{$search}%");
+            });
+        }
+
+        if ($status = $request->get('status')) {
+            $query->where('booking_status', $status);
+        }
+
+        if ($type = $request->get('type')) {
+            if ($type === 'new') {
+                $query->whereColumn('id', 'patient_uid');
+            } elseif ($type === 'returning') {
+                $query->whereColumn('id', '!=', 'patient_uid');
+            }
+        }
+
+        $patients = $query->get();
+        $pdf = Pdf::loadView('admin.patients.pdf', compact('patients'));
+        
+        return $pdf->download('patients_records_' . now()->format('Y-m-d') . '.pdf');
     }
 }

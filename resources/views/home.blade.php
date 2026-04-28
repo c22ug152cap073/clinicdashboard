@@ -231,14 +231,14 @@
             <!-- ADMIN -->
             <a href="{{ route('login.admin') }}" class="role-card">
                 <div class="role-icon">🛠</div>
-                <h3 class="role-name">Administrator</h3>
-                <p class="role-desc">System configuration, staff management, and analytics.</p>
+                <h3 class="role-name">Admin</h3>
+                <p class="role-desc">Clinic management,staff management, and analytics.</p>
             </a>
 
             <!-- DOCTOR -->
             <a href="{{ route('login.doctor') }}" class="role-card">
                 <div class="role-icon">👨‍⚕️</div>
-                <h3 class="role-name">Physician</h3>
+                <h3 class="role-name">Doctors</h3>
                 <p class="role-desc">Patient diagnosis, prescriptions, and medical records.</p>
             </a>
 
@@ -246,13 +246,13 @@
             <a href="{{ route('login.receptionist') }}" class="role-card">
                 <div class="role-icon">📋</div>
                 <h3 class="role-name">Receptionist</h3>
-                <p class="role-desc">Appointment scheduling, registration, and front-desk ops.</p>
+                <p class="role-desc">Booking appointments, registration, and front-desk ops.</p>
             </a>
         </div>
 
         <div class="bottom-actions">
             <a href="{{ route('patients.create') }}" class="intake-link">
-                <span>📝</span> PATIENT INTAKE TERMINAL
+                <span>📝</span> BOOK APPOINTMENT
             </a>
             <p class="tagline">Public Self-Registration Portal</p>
         </div>

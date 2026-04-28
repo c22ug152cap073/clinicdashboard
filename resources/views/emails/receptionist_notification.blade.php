@@ -15,7 +15,7 @@
         <li><strong>Age:</strong> {{ $patient->age }}</li>
         <li><strong>Symptoms:</strong> {{ $patient->health_problem }}</li>
     </ul>
-    <p>Please log in to the Reception Portal to review and assign a physician.</p>
+    <p>Please log in to the Book Appointment Terminal to review and assign a physician.</p>
     <p>Best regards,<br/>ClinicPro System</p>
 </body>
 </html>

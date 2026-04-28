@@ -5,6 +5,9 @@ namespace App\Http\Controllers;
 use App\Models\Patient;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use App\Exports\PatientsExport;
+use Maatwebsite\Excel\Facades\Excel;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class DashboardController extends Controller
 {
@@ -113,5 +116,25 @@ class DashboardController extends Controller
         return view('patients.index', [
             'patients' => $query->paginate($perPage)->withQueryString(),
         ]);
+    }
+
+    /**
+     * Export online bookings to Excel.
+     */
+    public function exportOnlineBookingsExcel(Request $request)
+    {
+        $request->merge(['status' => 'pending']); // Force 'pending' for online bookings
+        return Excel::download(new PatientsExport($request), 'online_bookings_' . now()->format('Y-m-d') . '.xlsx');
+    }
+
+    /**
+     * Export online bookings to PDF.
+     */
+    public function exportOnlineBookingsPdf()
+    {
+        $patients = Patient::where('booking_status', 'pending')->latest()->get();
+        $pdf = Pdf::loadView('admin.patients.pdf', compact('patients'));
+        
+        return $pdf->download('online_bookings_' . now()->format('Y-m-d') . '.pdf');
     }
 }

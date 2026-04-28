@@ -229,6 +229,51 @@
 
 .empty-state { text-align: center; padding: 4rem 1rem; color: var(--text-muted); }
 .empty-state svg { margin-bottom: 1rem; opacity: .25; }
+
+/* Export Buttons */
+.btn-export {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.5rem 1.25rem;
+    border-radius: 12px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    border: 1px solid transparent;
+}
+.btn-excel {
+    background: #f0fdf4;
+    color: #16a34a;
+    border-color: #bbf7d0;
+}
+.btn-excel:hover {
+    background: #16a34a;
+    color: #fff;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(22, 163, 74, 0.2);
+}
+.btn-pdf {
+    background: #fef2f2;
+    color: #dc2626;
+    border-color: #fecaca;
+}
+.btn-pdf:hover {
+    background: #dc2626;
+    color: #fff;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(220, 38, 38, 0.2);
+}
+.export-label {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
 </style>
 
 <div class="admin-header">
@@ -297,6 +342,22 @@
         </div>
     </div>
 </form>
+
+{{-- Export and Table --}}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 1rem;">
+    <div class="export-label">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+        Export Options
+    </div>
+    <div style="display: flex; gap: 0.75rem;">
+        <a href="{{ route('admin.patients.export.excel', request()->all()) }}" class="btn-export btn-excel">
+            <i class="bi bi-file-earmark-spreadsheet me-2"></i> Excel (.xlsx)
+        </a>
+        <a href="{{ route('admin.patients.export.pdf', request()->all()) }}" class="btn-export btn-pdf">
+            <i class="bi bi-file-earmark-pdf me-2"></i> PDF Report
+        </a>
+    </div>
+</div>
 
 {{-- Table --}}
 <div class="table-card">

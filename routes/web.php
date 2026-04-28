@@ -49,6 +49,14 @@ Route::middleware('auth')->group(function (): void {
         ->middleware(['staff:admin|receptionist'])
         ->name('receptionist.dashboard');
 
+    Route::get('/receptionist/export-online-excel', [DashboardController::class, 'exportOnlineBookingsExcel'])
+        ->middleware('staff:admin|receptionist')
+        ->name('receptionist.export.online.excel');
+
+    Route::get('/receptionist/export-online-pdf', [DashboardController::class, 'exportOnlineBookingsPdf'])
+        ->middleware('staff:admin|receptionist')
+        ->name('receptionist.export.online.pdf');
+
 
     Route::get('/receptionist/patient/lookup/{id}', [ReceptionPatientController::class, 'lookup'])
         ->middleware('staff:admin|receptionist')
@@ -61,6 +69,14 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/receptionist/doctors', [ReceptionPatientController::class, 'doctorsIndex'])
         ->middleware('staff:admin|receptionist')
         ->name('receptionist.doctors.index');
+
+    Route::get('/receptionist/doctors/export-excel', [ReceptionPatientController::class, 'exportDoctorsExcel'])
+        ->middleware('staff:admin|receptionist')
+        ->name('receptionist.doctors.export.excel');
+
+    Route::get('/receptionist/doctors/export-pdf', [ReceptionPatientController::class, 'exportDoctorsPdf'])
+        ->middleware('staff:admin|receptionist')
+        ->name('receptionist.doctors.export.pdf');
 
     Route::post('/receptionist/doctors/toggle', [ReceptionPatientController::class, 'toggleAvailability'])
         ->middleware('staff:admin|receptionist')
@@ -91,6 +107,14 @@ Route::middleware('auth')->group(function (): void {
         ->middleware('staff:admin|doctor')
         ->name('doctor.patients');
 
+    Route::get('/doctor/export-excel', [DoctorController::class, 'exportExcel'])
+        ->middleware('staff:admin|doctor')
+        ->name('doctor.patients.export.excel');
+
+    Route::get('/doctor/export-pdf', [DoctorController::class, 'exportPdf'])
+        ->middleware('staff:admin|doctor')
+        ->name('doctor.patients.export.pdf');
+
     Route::get('/doctor/patient/{id}', [DoctorController::class, 'show'])
         ->middleware('staff:admin|doctor')
         ->name('doctor.patient.show');
@@ -112,6 +136,8 @@ Route::middleware('auth')->group(function (): void {
 
     Route::prefix('admin/patients')->middleware('staff:admin|doctor|receptionist')->group(function () {
         Route::get('/',           [AdminPatientController::class, 'index'])->name('admin.patients.index');
+        Route::get('/export-excel',[AdminPatientController::class, 'exportExcel'])->name('admin.patients.export.excel');
+        Route::get('/export-pdf',  [AdminPatientController::class, 'exportPdf'])->name('admin.patients.export.pdf');
         Route::get('/{id}/edit',  [AdminPatientController::class, 'edit'])->name('admin.patients.edit');
         Route::put('/{id}',       [AdminPatientController::class, 'update'])->name('admin.patients.update');
         // Route::delete('/{id}',    [AdminPatientController::class, 'destroy'])->name('admin.patients.destroy');
@@ -123,6 +149,8 @@ Route::middleware('auth')->group(function (): void {
 
     Route::prefix('admin/staff')->middleware('staff:admin')->group(function () {
         Route::get('/',      [AdminStaffController::class, 'index'])->name('admin.staff.index');
+        Route::get('/export-excel', [AdminStaffController::class, 'exportExcel'])->name('admin.staff.export.excel');
+        Route::get('/export-pdf', [AdminStaffController::class, 'exportPdf'])->name('admin.staff.export.pdf');
         Route::post('/',     [AdminStaffController::class, 'store'])->name('admin.staff.store');
         Route::put('/{id}',  [AdminStaffController::class, 'update'])->name('admin.staff.update');
         Route::delete('/{id}', [AdminStaffController::class, 'destroy'])->name('admin.staff.destroy');

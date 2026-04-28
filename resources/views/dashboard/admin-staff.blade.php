@@ -211,10 +211,6 @@
         </div>
     </div>
 </div>
-<!-- Floating Add Button -->
-<button class="fab-add" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasAddStaff">
-    <i class="bi bi-plus-lg"></i>
-</button>
 
 {{-- ── Staff Edit Panels (Rendered once to avoid duplicate IDs in tabs) ── --}}
 @foreach($staff as $s)
@@ -229,6 +225,10 @@
                 <div class="mb-3">
                     <label class="form-label fw-bold small text-uppercase">Full Name</label>
                     <input type="text" name="name" class="form-control form-control-modern" required value="{{ $s->name }}">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold small text-uppercase">Email Address</label>
+                    <input type="email" name="email" class="form-control form-control-modern" required value="{{ $s->email }}">
                 </div>
                 <div class="mb-3">
                     <label class="form-label fw-bold small text-uppercase">Login ID</label>
@@ -273,6 +273,10 @@
             <div class="mb-3">
                 <label class="form-label fw-bold small text-uppercase">Login ID</label>
                 <input type="text" name="login_id" class="form-control form-control-modern" required placeholder="Unique username">
+            </div>
+            <div class="mb-3">
+                <label class="form-label fw-bold small text-uppercase">Email Address</label>
+                <input type="email" name="email" class="form-control form-control-modern" required placeholder="staff@clinic.com">
             </div>
             <div class="mb-3">
                 <label class="form-label fw-bold small text-uppercase">Password</label>

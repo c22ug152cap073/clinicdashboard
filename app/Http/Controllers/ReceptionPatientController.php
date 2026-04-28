@@ -6,6 +6,10 @@ use App\Models\Patient;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use App\Exports\DoctorsExport;
+use Maatwebsite\Excel\Facades\Excel;
+use Barryvdh\DomPDF\Facade\Pdf;
+use App\Models\User;
 
 class ReceptionPatientController extends Controller
 {
@@ -19,7 +23,7 @@ class ReceptionPatientController extends Controller
         if ($request->input('patient_type') === 'new') {
             $rules['name'] = 'required|string|max:255';
             $rules['phone'] = 'required|string|max:20';
-            $rules['email'] = 'required|email|max:255';
+            $rules['email'] = 'required|email|max:255|unique:patients,email';
             $rules['age'] = 'required|integer|min:0|max:150';
         } else {
             $rules['patient_id'] = 'required|string|max:255';
@@ -468,5 +472,24 @@ class ReceptionPatientController extends Controller
         }
 
         return redirect()->back()->with('status', 'Online booking for ' . $patient->name . ' has been cancelled and patient notified.');
+    }
+
+    /**
+     * Export doctors to Excel.
+     */
+    public function exportDoctorsExcel()
+    {
+        return Excel::download(new DoctorsExport(), 'doctors_availability_' . now()->format('Y-m-d') . '.xlsx');
+    }
+
+    /**
+     * Export doctors to PDF.
+     */
+    public function exportDoctorsPdf()
+    {
+        $doctors = User::where('role', 'doctor')->orderBy('name', 'asc')->get();
+        $pdf = Pdf::loadView('dashboard.doctors_pdf', compact('doctors'));
+        
+        return $pdf->download('doctors_availability_' . now()->format('Y-m-d') . '.pdf');
     }
 }
