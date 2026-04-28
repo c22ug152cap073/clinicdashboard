@@ -1,0 +1,139 @@
+<?php
+
+use App\Http\Controllers\AdminPatientController;
+use App\Http\Controllers\Auth\StaffLoginController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\PatientIntakeController;
+use App\Http\Controllers\ReceptionPatientController;
+use App\Http\Controllers\DoctorController;
+use App\Http\Controllers\AdminStaffController;
+use App\Http\Controllers\VerificationController;
+use Illuminate\Support\Facades\Route;
+
+Route::get('/', [HomeController::class, 'index'])->name('home');
+
+
+// (Removed verify.page)
+
+
+Route::prefix('login')->group(function (): void {
+    Route::get('/admin', [StaffLoginController::class, 'showAdminLogin'])->name('login.admin');
+    Route::post('/admin', [StaffLoginController::class, 'loginAdmin'])->name('login.admin.submit');
+
+    Route::get('/doctor', [StaffLoginController::class, 'showDoctorLogin'])->name('login.doctor');
+    Route::post('/doctor', [StaffLoginController::class, 'loginDoctor'])->name('login.doctor.submit');
+
+    Route::get('/receptionist', [StaffLoginController::class, 'showReceptionistLogin'])->name('login.receptionist');
+    Route::post('/receptionist', [StaffLoginController::class, 'loginReceptionist'])->name('login.receptionist.submit');
+});
+
+Route::get('/patient-intake', [PatientIntakeController::class, 'create'])->name('patients.create');
+Route::post('/patient-intake', [PatientIntakeController::class, 'store'])->name('patients.store');
+
+Route::middleware('auth')->group(function (): void {
+
+    Route::post('/logout', [StaffLoginController::class, 'logout'])->name('logout');
+
+    // 🔥 DASHBOARDS
+
+    Route::get('/admin/dashboard', [DashboardController::class, 'admin'])
+        ->middleware(['staff:admin'])
+        ->name('admin.dashboard');
+
+    Route::get('/doctor/dashboard', [DashboardController::class, 'doctor'])
+        ->middleware(['staff:admin|doctor'])
+        ->name('doctor.dashboard');
+
+    Route::get('/receptionist/dashboard', [DashboardController::class, 'receptionist'])
+        ->middleware(['staff:admin|receptionist'])
+        ->name('receptionist.dashboard');
+
+
+    Route::get('/receptionist/patient/lookup/{id}', [ReceptionPatientController::class, 'lookup'])
+        ->middleware('staff:admin|receptionist')
+        ->name('receptionist.patient.lookup');
+
+    Route::post('/receptionist/patient', [ReceptionPatientController::class, 'store'])
+        ->middleware('staff:admin|receptionist')
+        ->name('receptionist.patient.store');
+
+    Route::get('/receptionist/doctors', [ReceptionPatientController::class, 'doctorsIndex'])
+        ->middleware('staff:admin|receptionist')
+        ->name('receptionist.doctors.index');
+
+    Route::post('/receptionist/doctors/toggle', [ReceptionPatientController::class, 'toggleAvailability'])
+        ->middleware('staff:admin|receptionist')
+        ->name('receptionist.doctors.toggle');
+
+    Route::post('/receptionist/doctors/store', [ReceptionPatientController::class, 'storeDoctor'])
+        ->middleware('staff:admin|receptionist')
+        ->name('receptionist.doctors.store');
+
+    Route::get('/receptionist/check-new', [ReceptionPatientController::class, 'checkNewAppointments'])
+        ->middleware('staff:admin|receptionist')
+        ->name('receptionist.check-new');
+
+    Route::post('/receptionist/cancel-online/{id}', [ReceptionPatientController::class, 'cancelOnlineBooking'])
+        ->middleware('staff:admin|receptionist')
+        ->name('receptionist.cancel-online');
+
+
+
+    Route::get('/patients', [DashboardController::class, 'patientsIndex'])
+        ->middleware('staff:admin|doctor|receptionist')
+        ->name('patients.index');
+
+
+    // ✅ DOCTOR ROUTES
+
+    Route::get('/doctor/patients', [DoctorController::class, 'index'])
+        ->middleware('staff:admin|doctor')
+        ->name('doctor.patients');
+
+    Route::get('/doctor/patient/{id}', [DoctorController::class, 'show'])
+        ->middleware('staff:admin|doctor')
+        ->name('doctor.patient.show');
+
+    Route::post('/doctor/patient/update/{id}', [DoctorController::class, 'update'])
+        ->middleware('staff:admin|doctor')
+        ->name('doctor.patient.update');
+
+    Route::get('/doctor/patient/{id}/report', [DoctorController::class, 'report'])
+        ->middleware('staff:admin|doctor')
+        ->name('doctor.patient.report');
+
+    Route::get('/doctor/patient/{id}/download-zip', [DoctorController::class, 'downloadZip'])
+        ->middleware('staff:admin|doctor')
+        ->name('doctor.patient.download-zip');
+
+
+    // ── ADMIN / DOCTOR / RECEPTION PATIENT MANAGEMENT
+
+    Route::prefix('admin/patients')->middleware('staff:admin|doctor|receptionist')->group(function () {
+        Route::get('/',           [AdminPatientController::class, 'index'])->name('admin.patients.index');
+        Route::get('/{id}/edit',  [AdminPatientController::class, 'edit'])->name('admin.patients.edit');
+        Route::put('/{id}',       [AdminPatientController::class, 'update'])->name('admin.patients.update');
+        // Route::delete('/{id}',    [AdminPatientController::class, 'destroy'])->name('admin.patients.destroy');
+        Route::get('/{id}/report',[AdminPatientController::class, 'report'])->name('admin.patients.report');
+    });
+
+
+    // ── ADMIN STAFF MANAGEMENT
+
+    Route::prefix('admin/staff')->middleware('staff:admin')->group(function () {
+        Route::get('/',      [AdminStaffController::class, 'index'])->name('admin.staff.index');
+        Route::post('/',     [AdminStaffController::class, 'store'])->name('admin.staff.store');
+        Route::put('/{id}',  [AdminStaffController::class, 'update'])->name('admin.staff.update');
+        Route::delete('/{id}', [AdminStaffController::class, 'destroy'])->name('admin.staff.destroy');
+    });
+
+
+    // ── ADMIN SETTINGS
+
+    Route::prefix('admin/settings')->middleware('staff:admin')->group(function () {
+        Route::get('/',  [\App\Http\Controllers\AdminSettingsController::class, 'index'])->name('admin.settings.index');
+        Route::post('/', [\App\Http\Controllers\AdminSettingsController::class, 'update'])->name('admin.settings.update');
+    });
+
+});
