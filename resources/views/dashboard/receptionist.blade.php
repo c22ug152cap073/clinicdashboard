@@ -298,7 +298,7 @@
 
                                                 <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3 fw-bold shadow-sm"
                                                     style="font-size: 0.75rem; border-width: 2px;"
-                                                    onclick="cancelWithReason({{ $booking->id }}, '{{ $booking->name }}')">
+                                                    onclick="cancelAppointment({{ $booking->id }}, '{{ $booking->name }}')">
                                                     Cancel
                                                 </button>
                                             </div>
@@ -548,39 +548,29 @@
         }, 1000);
     });
 
-    function cancelWithReason(id, name) {
+    function cancelAppointment(id, name) {
         Swal.fire({
-            title: 'Cancel Appointment',
-            text: `Reason for cancelling ${name}'s appointment:`,
-            input: 'textarea',
-            inputPlaceholder: 'Type your reason here...',
-            inputAttributes: {
-                'aria-label': 'Type your reason here'
-            },
+            title: 'Cancel Appointment?',
+            text: `Are you sure you want to cancel ${name}'s appointment?`,
+            icon: 'warning',
             showCancelButton: true,
-            confirmButtonText: 'Confirm Cancellation',
+            confirmButtonText: 'Yes, Cancel It',
+            cancelButtonText: 'No, Keep It',
             confirmButtonColor: '#dc3545',
+            cancelButtonColor: '#0ea5e9',
             showLoaderOnConfirm: true,
-            preConfirm: (reason) => {
-                if (!reason) {
-                    Swal.showValidationMessage('Please provide a reason');
-                    return false;
-                }
-
+            preConfirm: () => {
                 return fetch(`{{ url('/receptionist/cancel-online') }}/${id}`, {
                         method: 'POST',
                         headers: {
                             'Content-Type': 'application/json',
+                            'Accept': 'application/json',
                             'X-CSRF-TOKEN': '{{ csrf_token() }}'
                         },
-                        body: JSON.stringify({
-                            reason: reason
-                        })
+                        body: JSON.stringify({ reason: 'Cancelled by receptionist' })
                     })
                     .then(response => {
-                        if (!response.ok) {
-                            throw new Error(response.statusText);
-                        }
+                        if (!response.ok) throw new Error(response.statusText);
                         return response.json();
                     })
                     .catch(error => {
@@ -590,7 +580,7 @@
             allowOutsideClick: () => !Swal.isLoading()
         }).then((result) => {
             if (result.isConfirmed) {
-                Swal.fire('Cancelled!', 'Appointment has been cancelled and patient notified.', 'success')
+                Swal.fire('Cancelled!', 'Appointment has been cancelled.', 'success')
                     .then(() => window.location.reload());
             }
         });

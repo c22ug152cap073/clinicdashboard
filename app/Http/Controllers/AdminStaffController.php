@@ -19,6 +19,11 @@ class AdminStaffController extends Controller
 
     public function store(Request $request)
     {
+        $messages = [
+            'login_id.unique' => 'This Login ID is already assigned to another staff member.',
+            'email.unique' => 'This Email address is already in use.',
+        ];
+
         $request->validate([
             'name' => 'required|string|max:255',
             'login_id' => 'required|string|unique:users,login_id',
@@ -26,7 +31,7 @@ class AdminStaffController extends Controller
             'password' => 'required|string|min:6',
             'role' => 'required|in:doctor,receptionist',
             'specialization' => 'required_if:role,doctor|nullable|string|max:255',
-        ]);
+        ], $messages);
 
         User::create([
             'name' => $request->name,
@@ -45,11 +50,21 @@ class AdminStaffController extends Controller
     {
         $user = User::findOrFail($id);
         
+        // Prevent accidental role change for admin if somehow accessed
+        if ($user->role === 'admin' && $request->role !== 'admin') {
+            return redirect()->back()->with('error', 'Cannot change Administrator role from this panel.');
+        }
+
+        $messages = [
+            'login_id.unique' => 'This Login ID is already assigned to another user.',
+            'email.unique' => 'This Email address is already in use.',
+        ];
+
         $rules = [
             'name' => 'required|string|max:255',
             'login_id' => 'required|string|unique:users,login_id,' . $id,
             'email' => 'required|email|unique:users,email,' . $id,
-            'role' => 'required|in:doctor,receptionist',
+            'role' => 'required|in:doctor,receptionist,admin',
             'specialization' => 'required_if:role,doctor|nullable|string|max:255',
         ];
 
@@ -57,7 +72,7 @@ class AdminStaffController extends Controller
             $rules['password'] = 'string|min:6';
         }
 
-        $request->validate($rules);
+        $request->validate($rules, $messages);
 
         $data = [
             'name' => $request->name,

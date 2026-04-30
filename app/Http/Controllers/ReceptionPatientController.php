@@ -467,7 +467,7 @@ class ReceptionPatientController extends Controller
             }
         }
 
-        if ($request->wantsJson()) {
+        if ($request->ajax() || $request->wantsJson()) {
             return response()->json(['success' => true]);
         }
 

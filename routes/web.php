@@ -21,11 +21,12 @@ Route::prefix('login')->group(function (): void {
     Route::get('/admin', [StaffLoginController::class, 'showAdminLogin'])->name('login.admin');
     Route::post('/admin', [StaffLoginController::class, 'loginAdmin'])->name('login.admin.submit');
 
-    Route::get('/doctor', [StaffLoginController::class, 'showDoctorLogin'])->name('login.doctor');
-    Route::post('/doctor', [StaffLoginController::class, 'loginDoctor'])->name('login.doctor.submit');
+    Route::get('/staff', [StaffLoginController::class, 'showStaffLogin'])->name('login.staff');
+    Route::post('/staff', [StaffLoginController::class, 'loginStaff'])->name('login.staff.submit');
 
-    Route::get('/receptionist', [StaffLoginController::class, 'showReceptionistLogin'])->name('login.receptionist');
-    Route::post('/receptionist', [StaffLoginController::class, 'loginReceptionist'])->name('login.receptionist.submit');
+    // Backward compatibility or legacy redirects if needed (optional)
+    Route::get('/doctor', fn() => redirect()->route('login.staff'));
+    Route::get('/receptionist', fn() => redirect()->route('login.staff'));
 });
 
 Route::get('/patient-intake', [PatientIntakeController::class, 'create'])->name('patients.create');

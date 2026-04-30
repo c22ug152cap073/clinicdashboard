@@ -1,19 +1,22 @@
 @extends('layouts.bootstrap')
 
-@section('title', 'Administrator login')
+@section('title', 'Administrator Login')
 
 @section('content')
     <div class="row justify-content-center pt-5">
         <div class="col-md-5 col-lg-4">
             <div class="card shadow-sm border-0" style="border-radius: 20px;">
                 <div class="card-body p-4">
-                    <h1 class="h4 mb-4 text-center fw-bold">Administrator login</h1>
+                    <h1 class="h4 mb-4 text-center fw-bold">Administrator Login</h1>
                     <form method="post" action="{{ route('login.admin.submit') }}">
                         @csrf
                         <div class="mb-3">
-                            <label for="login_id" class="form-label">Admin login ID</label>
-                            <input type="text" class="form-control @error('login_id') is-invalid @enderror" id="login_id"
-                                   name="login_id" value="{{ old('login_id') }}" required autofocus>
+                            <label for="login_id" class="form-label">Admin Login ID</label>
+                            <input type="text"
+                                   class="form-control @error('login_id') is-invalid @enderror"
+                                   id="login_id" name="login_id"
+                                   value="{{ old('login_id') }}"
+                                   required autofocus>
                             @error('login_id')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
@@ -21,7 +24,8 @@
                         <div class="mb-3">
                             <label for="password" class="form-label">Password</label>
                             <div class="input-group">
-                                <input type="password" class="form-control @error('password') is-invalid @enderror"
+                                <input type="password"
+                                       class="form-control @error('password') is-invalid @enderror"
                                        id="password" name="password" required>
                                 <button class="btn btn-outline-secondary" type="button" id="passwordToggle">
                                     <i class="bi bi-eye"></i>
@@ -46,7 +50,7 @@
     </div>
 
     <script>
-        document.getElementById('passwordToggle').addEventListener('click', function() {
+        document.getElementById('passwordToggle').addEventListener('click', function () {
             const passInput = document.getElementById('password');
             const icon = this.querySelector('i');
             if (passInput.type === 'password') {

@@ -73,7 +73,7 @@
                             <td>
                                 <a href="{{ route('admin.patients.edit', $patient->id) }}"
                                    class="btn btn-outline-primary btn-sm">
-                                    ✏️ Edit
+                                    <i class="bi bi-pencil-square me-1"></i> Edit
                                 </a>
                             </td>
                         @endif
@@ -81,7 +81,11 @@
                 @empty
                     <tr>
                         <td colspan="{{ auth()->check() && auth()->user()->role === 'admin' ? 9 : 8 }}"
-                            class="text-center text-secondary py-4">No patient submissions yet.</td>
+                            class="text-center py-5">
+                            <i class="bi bi-inbox" style="font-size:2.5rem; color:#bae6fd;"></i>
+                            <p class="mt-2 mb-0" style="color:#64748b; font-weight:500;">No patient records found.</p>
+                            <p class="small" style="color:#94a3b8;">Submissions will appear here once patients book appointments.</p>
+                        </td>
                     </tr>
                 @endforelse
                 </tbody>

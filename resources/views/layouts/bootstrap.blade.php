@@ -100,27 +100,64 @@
         }
     </style>
 </head>
-<body class="bg-light">
-<nav class="navbar navbar-expand-lg navbar-dark bg-primary mb-4">
+<body style="background-color: #f0f9ff; font-family: 'Outfit', sans-serif;">
+
+<nav style="background: #ffffff; border-bottom: 1px solid #bae6fd; padding: 0.85rem 0;" class="mb-4">
     <div class="container d-flex justify-content-between align-items-center">
-        <a class="btn btn-outline-light btn-sm" href="javascript:history.back()">← Back</a>
-        
-        <div class="d-flex align-items-center gap-3">
+
+        {{-- Brand --}}
+        <a href="{{ route('home') }}" style="display:flex; align-items:center; gap:0.6rem; text-decoration:none;">
+            <div style="width:34px; height:34px; background: #0ea5e9; border-radius:10px; display:flex; align-items:center; justify-content:center;">
+                <i class="bi bi-hospital-fill" style="color:white; font-size:1rem;"></i>
+            </div>
+            <span style="font-weight:800; font-size:1.1rem; color:#0284c7; letter-spacing:-0.02em;">ClinicDash</span>
+        </a>
+
+        {{-- Right Actions --}}
+        <div class="d-flex align-items-center gap-2">
             @auth
                 <form action="{{ route('logout') }}" method="post" class="m-0">
                     @csrf
-                    <button type="submit" class="btn btn-outline-light btn-sm">Log out</button>
+                    <button type="submit"
+                        style="background:#fee2e2; color:#dc2626; border:none; border-radius:10px; padding:0.4rem 1rem; font-family:'Outfit',sans-serif; font-weight:600; font-size:0.875rem; cursor:pointer; transition:all 0.2s;"
+                        onmouseover="this.style.background='#dc2626'; this.style.color='#fff';"
+                        onmouseout="this.style.background='#fee2e2'; this.style.color='#dc2626';">
+                        <i class="bi bi-box-arrow-right me-1"></i> Log out
+                    </button>
                 </form>
+            @else
+                <a href="javascript:history.back()"
+                   style="background:#e0f2fe; color:#0284c7; border-radius:10px; padding:0.4rem 1rem; font-weight:600; font-size:0.875rem; text-decoration:none; transition:all 0.2s;">
+                    <i class="bi bi-arrow-left me-1"></i> Back
+                </a>
             @endauth
         </div>
     </div>
 </nav>
 
 <main class="container pb-5">
+    {{-- Success --}}
     @if(session('status'))
-        <div class="alert alert-success alert-dismissible fade show" role="alert">
-            {{ session('status') }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        <div class="alert alert-dismissible fade show mb-4" role="alert"
+             style="background:#f0fdf4; border:1px solid #bbf7d0; color:#15803d; border-radius:14px; font-weight:500;">
+            <i class="bi bi-check-circle-fill me-2"></i>{{ session('status') }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    @endif
+    {{-- Error --}}
+    @if(session('error'))
+        <div class="alert alert-dismissible fade show mb-4" role="alert"
+             style="background:#fef2f2; border:1px solid #fecaca; color:#dc2626; border-radius:14px; font-weight:500;">
+            <i class="bi bi-exclamation-circle-fill me-2"></i>{{ session('error') }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    @endif
+    {{-- Warning --}}
+    @if(session('warning'))
+        <div class="alert alert-dismissible fade show mb-4" role="alert"
+             style="background:#fffbeb; border:1px solid #fde68a; color:#b45309; border-radius:14px; font-weight:500;">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ session('warning') }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
     @endif
     @yield('content')

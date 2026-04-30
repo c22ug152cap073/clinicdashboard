@@ -17,32 +17,26 @@ class StaffLoginController extends Controller
         return view('auth.login-admin');
     }
 
-    public function showDoctorLogin(): View
+    public function showStaffLogin(): View
     {
-        return view('auth.login-doctor');
-    }
-
-    public function showReceptionistLogin(): View
-    {
-        return view('auth.login-receptionist');
+        return view('auth.login-staff');
     }
 
     public function loginAdmin(Request $request): RedirectResponse
     {
-        return $this->attemptLogin($request, 'admin');
+        return $this->attemptLogin($request, ['admin'], 'admin.dashboard');
     }
 
-    public function loginDoctor(Request $request): RedirectResponse
+    public function loginStaff(Request $request): RedirectResponse
     {
-        return $this->attemptLogin($request, 'doctor');
+        // Allow staff roles AND admin for unified staff login
+        return $this->attemptLogin($request, ['doctor', 'receptionist', 'admin'], null);
     }
 
-    public function loginReceptionist(Request $request): RedirectResponse
-    {
-        return $this->attemptLogin($request, 'receptionist');
-    }
-
-    protected function attemptLogin(Request $request, string $expectedRole): RedirectResponse
+    /**
+     * @param array<string> $allowedRoles
+     */
+    protected function attemptLogin(Request $request, array $allowedRoles, ?string $defaultRoute): RedirectResponse
     {
         $credentials = $request->validate([
             'login_id' => ['required', 'string', 'max:255'],
@@ -51,7 +45,7 @@ class StaffLoginController extends Controller
 
         $user = User::query()
             ->where('login_id', $credentials['login_id'])
-            ->where('role', $expectedRole)
+            ->whereIn('role', $allowedRoles)
             ->first();
 
         try {
@@ -61,7 +55,6 @@ class StaffLoginController extends Controller
                     ->onlyInput('login_id');
             }
         } catch (\RuntimeException $e) {
-            // Handle cases where the DB password is not a valid Bcrypt hash
             return back()
                 ->withErrors(['login_id' => 'System Error: This user account has an invalid password format. Please contact Admin.'])
                 ->onlyInput('login_id');
@@ -71,11 +64,19 @@ class StaffLoginController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->intended(match ($expectedRole) {
-            'admin' => route('admin.dashboard'),
-            'doctor' => route('doctor.dashboard'),
-            default => route('receptionist.dashboard'),
-        });
+        if ($defaultRoute) {
+            return redirect()->intended(route($defaultRoute));
+        }
+
+        // Dynamic redirection for unified staff login
+        $targetRoute = match ($user->role) {
+            'doctor' => 'doctor.dashboard',
+            'receptionist' => 'receptionist.dashboard',
+            'admin' => 'admin.dashboard', // Should not happen here due to whereIn
+            default => 'home',
+        };
+
+        return redirect()->intended(route($targetRoute));
     }
 
     public function logout(Request $request): RedirectResponse

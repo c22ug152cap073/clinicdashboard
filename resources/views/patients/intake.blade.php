@@ -131,11 +131,18 @@
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
-                        <div class="d-flex gap-2">
-                            <button type="submit" class="btn btn-success">Submit</button>
-                            <a class="btn btn-outline-secondary" href="{{ route('home') }}">Cancel</a>
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-success">
+                                <i class="bi bi-calendar-check me-1"></i> Book My Appointment
+                            </button>
                         </div>
                     </form>
+                </div>
+
+                <div class="card-footer bg-white border-0 px-5 pb-4 pt-0 text-center">
+                    <a href="{{ route('home') }}" style="color:#64748b; font-size:0.875rem; text-decoration:none;">
+                        <i class="bi bi-arrow-left me-1"></i> Back to Homepage
+                    </a>
                 </div>
             </div>
         </div>
