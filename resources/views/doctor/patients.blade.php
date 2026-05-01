@@ -1,11 +1,11 @@
 @extends('layouts.admin')
 
-@section('title', 'My Patients — ClinicPro')
+@section('title', 'My Patients — ClinicDash')
 
 @section('content')
 <div class="mb-4 d-flex justify-content-between align-items-center">
     <div>
-        <h2 class="fw-bold m-0">My Patient Directory</h2>
+        <h2 class="fw-bold m-0">Assigned Patients</h2>
         <p class="text-muted m-0">Managing {{ $patients->total() }} active medical files</p>
     </div>
     <div class="badge px-3 py-2 rounded-pill fw-bold" style="background:#e0f2fe; color:#0369a1;">
@@ -116,7 +116,7 @@
                     <th class="py-3 border-0 small fw-bold text-uppercase text-muted">Patient Name</th>
                     <th class="py-3 border-0 small fw-bold text-uppercase text-muted">Contact Info</th>
                     <th class="py-3 border-0 small fw-bold text-uppercase text-muted">Age</th>
-                    <th class="py-3 border-0 small fw-bold text-uppercase text-muted">Chief Complaint</th>
+                    <th class="py-3 border-0 small fw-bold text-uppercase text-muted">Patient Concern</th>
                     <th class="py-3 border-0 small fw-bold text-uppercase text-muted">Status</th>
                     <th class="px-4 py-3 border-0 text-end small fw-bold text-uppercase text-muted">Action</th>
                 </tr>
@@ -146,7 +146,7 @@
                     <td>
                         @php $isDone = $patient->is_completed; @endphp
                         <span class="badge rounded-pill {{ $isDone ? 'bg-success' : 'bg-warning text-dark' }} px-3 py-2 fw-bold" style="font-size: 0.7rem;">
-                            {{ $isDone ? '● REVIEWED' : '● PENDING' }}
+                            {{ $isDone ? '● Completed' : '● In Progress' }}
                         </span>
                     </td>
                     <td class="px-4 text-end">

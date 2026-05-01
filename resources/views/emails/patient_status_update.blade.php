@@ -27,7 +27,7 @@
         <p>If you have any questions or would like to reschedule, please contact our support team.</p>
     @endif
     
-    <p>Thank you for choosing ClinicPro.</p>
-    <p>Best regards,<br/>ClinicPro Team</p>
+    <p>Thank you for choosing ClinicDash.</p>
+    <p>Best regards,<br/>ClinicDash Team</p>
 </body>
 </html>

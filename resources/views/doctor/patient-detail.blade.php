@@ -60,15 +60,15 @@
 
 <div class="d-flex justify-content-between align-items-center mb-4">
     <div>
-        <h2 class="fw-bold m-0">Clinical Review</h2>
-        <p class="text-muted m-0">In-depth medical assessment for {{ $patient->name }}</p>
+        <h2 class="fw-bold m-0">Medical Assessment</h2>
+        <p class="text-muted m-0">In-depth clinical evaluation for {{ $patient->name }}</p>
     </div>
     <div class="d-flex gap-2">
         <a href="{{ route('doctor.patient.report', $patient->id) }}?print=true" target="_blank" class="btn btn-outline-primary rounded-pill px-4 fw-bold shadow-sm">
             <i class="bi bi-printer-fill me-1"></i> Print Page
         </a>
         <span class="status-badge-live {{ $patient->is_completed ? 'badge-completed' : 'badge-pending' }}">
-            ● {{ $patient->is_completed ? 'Completed' : 'Review In Progress' }}
+            ● {{ $patient->is_completed ? 'Finished' : 'Consultation Ongoing' }}
         </span>
         <button type="button" onclick="document.getElementById('clinicalNotesForm').submit()" class="btn rounded-pill px-4 fw-bold shadow-sm" style="background: linear-gradient(135deg, #0ea5e9, #38bdf8); color: white; border: none;">
             Save Changes
@@ -143,7 +143,7 @@
                 </div>
             @else
                 <div class="alert alert-warning small py-2 rounded-4 mb-0 text-center">
-                    <i class="bi bi-exclamation-circle me-1"></i> Lab Report Required
+                    <i class="bi bi-exclamation-circle me-1"></i> No Lab Report Found
                 </div>
             @endif
         </div>
@@ -222,7 +222,7 @@
 
             <div class="d-flex flex-wrap gap-3 pt-4 border-top">
                 <button type="submit" class="btn btn-lg px-5 rounded-pill fw-bold shadow" style="background: linear-gradient(135deg, #0ea5e9, #38bdf8); color: white; border: none;">
-                    Update Medical Record
+                    Save Assessment
                 </button>
                 
 

@@ -73,31 +73,31 @@
 
             <div class="card intake-card shadow-lg border-0">
                 <div class="card-header bg-white border-0 pt-5 px-5">
-                    <h1 class="display-6 fw-800 mb-2">Patient Details</h1>
-                    <p class="text-secondary lead mb-0">We're here to help. Please share your details to begin.</p>
+                    <h1 class="display-6 fw-800 mb-2">Registration Form</h1>
+                    <p class="text-secondary lead mb-0">Your health is our priority. Please provide your information to book an appointment.</p>
                 </div>
                 <div class="card-body p-5">
                     <form method="post" action="{{ route('patients.store') }}" enctype="multipart/form-data">
                         @csrf
                         <div class="mb-3">
-                            <label for="name" class="form-label">Full name</label>
+                            <label for="name" class="form-label">Your Full Name</label>
                             <input type="text" class="form-control @error('name') is-invalid @enderror" id="name"
-                                   name="name" value="{{ old('name') }}" required>
+                                   name="name" value="{{ old('name') }}" required placeholder="e.g., John Doe">
                             @error('name')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
                         <div class="row">
                             <div class="col-md-6 mb-3">
-                                <label for="phone" class="form-label fw-bold">Phone number</label>
+                                <label for="phone" class="form-label fw-bold">Mobile Number</label>
                                 <input type="text" class="form-control @error('phone') is-invalid @enderror" id="phone"
-                                       name="phone" value="{{ old('phone') }}" required placeholder="e.g., +1234 567 890">
+                                       name="phone" value="{{ old('phone') }}" required placeholder="e.g., +1 234 567 890">
                                 @error('phone')
                                     <div class="invalid-feedback d-block">{{ $message }}</div>
                                 @enderror
                             </div>
                             <div class="col-md-6 mb-3">
-                                <label for="email" class="form-label fw-bold">Email</label>
+                                <label for="email" class="form-label fw-bold">Email Address</label>
                                 <input type="email" class="form-control @error('email') is-invalid @enderror" id="email"
                                        name="email" value="{{ old('email') }}" required placeholder="e.g., patient@example.com">
                                 @error('email')
@@ -106,15 +106,15 @@
                             </div>
                         </div>
                         <div class="mb-3">
-                            <label for="age" class="form-label">Age</label>
+                            <label for="age" class="form-label">Your Age</label>
                             <input type="number" class="form-control @error('age') is-invalid @enderror" id="age"
-                                   name="age" value="{{ old('age') }}" min="0" max="150" required>
+                                   name="age" value="{{ old('age') }}" min="0" max="150" required placeholder="e.g., 25">
                             @error('age')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
                         <div class="mb-3">
-                            <label for="health_problem" class="form-label">Describe your health concern</label>
+                            <label for="health_problem" class="form-label">What is your health concern today?</label>
                             <textarea class="form-control @error('health_problem') is-invalid @enderror"
                                       id="health_problem" name="health_problem" rows="4"
                                       required>{{ old('health_problem') }}</textarea>

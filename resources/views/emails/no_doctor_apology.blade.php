@@ -14,7 +14,7 @@
 <body>
     <div class="container">
         <div class="header">
-            <div class="logo">Clinic Portal</div>
+            <div class="logo">ClinicDash</div>
             <h2>Appointment Apology</h2>
         </div>
         

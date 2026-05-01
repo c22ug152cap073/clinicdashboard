@@ -7,54 +7,150 @@
     /* Reception Dashboard Specific Styles */
     .reception-card-modern {
         background: #fff;
-        border: 1px solid #bae6fd;
-        border-radius: 32px;
+        border: none;
+        border-radius: 40px;
         overflow: hidden;
-        box-shadow: 0 4px 16px rgba(14, 165, 233, 0.08);
+        box-shadow: 0 20px 50px rgba(14, 165, 233, 0.1);
     }
 
     .reception-header-band {
-        background: linear-gradient(135deg, #0ea5e9 0%, #0369a1 100%);
-        padding: 2rem;
+        background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%);
+        padding: 2.5rem;
         color: white;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .reception-header-band::after {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -10%;
+        width: 300px;
+        height: 300px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 50%;
+        filter: blur(50px);
     }
 
     .reception-body {
-        padding: 2.5rem;
+        padding: 3rem;
+        background: #fafafa;
     }
 
     .nav-pills-custom {
-        background: #f0f9ff;
-        padding: 6px;
-        border-radius: 18px;
-        border: 1px solid #bae6fd;
-        margin-bottom: 2.5rem;
+        background: #ffffff;
+        padding: 8px;
+        border-radius: 24px;
+        border: 1px solid #e2e8f0;
+        margin-bottom: 3rem;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
     }
 
     .nav-pills-custom .nav-link {
-        border-radius: 14px;
-        padding: 0.8rem 1.5rem;
+        border-radius: 18px;
+        padding: 1rem 1.5rem;
         font-weight: 700;
-        color: #64748b;
-        transition: all 0.2s;
+        color: #94a3b8;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         border: none;
     }
 
     .nav-pills-custom .nav-link.active {
-        background: linear-gradient(135deg, #0ea5e9, #38bdf8);
+        background: linear-gradient(135deg, #0ea5e9, #3b82f6);
         color: #fff;
-        box-shadow: 0 4px 12px rgba(14, 165, 233, 0.3);
+        box-shadow: 0 10px 20px rgba(14, 165, 233, 0.3);
+        transform: translateY(-2px);
+    }
+
+    .form-label-modern {
+        font-weight: 800;
+        text-uppercase: uppercase;
+        font-size: 0.75rem;
+        letter-spacing: 0.05em;
+        color: #64748b;
+        margin-bottom: 0.75rem;
+        display: block;
+    }
+
+    .input-group-modern {
+        position: relative;
+        transition: all 0.3s;
+    }
+
+    .form-control-modern {
+        border: 2px solid #f1f5f9;
+        border-radius: 18px;
+        padding: 1rem 1.25rem 1rem 3.25rem;
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: #1e293b;
+        transition: all 0.3s;
+        background: #fff;
+    }
+
+    .form-control-modern:focus {
+        border-color: #0ea5e9;
+        box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.1);
+        background: #fff;
+    }
+
+    .form-control-modern::placeholder {
+        color: #cbd5e1;
+    }
+
+    .input-group-modern i {
+        position: absolute;
+        left: 1.25rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #94a3b8;
+        font-size: 1.2rem;
+        transition: color 0.3s;
+        z-index: 10;
+    }
+
+    .input-group-modern:focus-within i {
+        color: #0ea5e9;
+    }
+
+    /* Session Button Styling */
+    .session-btn-custom {
+        border: 2px solid #f1f5f9;
+        background: #fff;
+        border-radius: 20px;
+        padding: 1.2rem;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        cursor: pointer;
+        display: block;
+        text-align: center;
+    }
+
+    .btn-check:checked + .session-btn-custom {
+        background: linear-gradient(135deg, #0ea5e9, #2563eb);
+        border-color: transparent;
+        color: #fff !important;
+        box-shadow: 0 10px 25px rgba(14, 165, 233, 0.4);
+        transform: scale(1.05);
+    }
+
+    .session-btn-custom:hover:not(.btn-check:checked + .session-btn-custom) {
+        border-color: #0ea5e9;
+        background: #f0f9ff;
+        transform: translateY(-3px);
     }
 
     .patient-id-pill {
         display: inline-block;
-        padding: 0.4rem 1.2rem;
-        background: #e0f2fe;
+        padding: 0.6rem 1.5rem;
+        background: linear-gradient(135deg, #e0f2fe, #f0f9ff);
         color: #0369a1;
+        border: 1px solid #bae6fd;
         border-radius: 99px;
         font-weight: 800;
-        font-size: 0.85rem;
-        margin-bottom: 1.5rem;
+        font-size: 0.9rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 4px 10px rgba(14, 165, 233, 0.05);
     }
 
     .report-badge-modern {
@@ -97,7 +193,7 @@
 <div class="reception-card-modern">
     <div class="reception-header-band d-flex justify-content-between align-items-center">
         <div>
-            <h4 class="fw-bold m-0">Book Appointment Terminal</h4>
+            <h4 class="fw-bold m-0">Patient Check-in Terminal</h4>
             <p class="small m-0 opacity-75">Staff: {{ $user->name }}</p>
         </div>
         <div class="text-end">
@@ -116,6 +212,19 @@
         @if(session('error'))
         <div class="alert alert-danger border-0 shadow-sm mb-4 rounded-4">
             <i class="bi bi-exclamation-triangle-fill me-2"></i> {{ session('error') }}
+            
+            @if(session('suggested_sessions'))
+            <div class="mt-3 p-3 bg-white bg-opacity-50 rounded-3">
+                <p class="small fw-bold mb-2 text-danger">Available sessions today:</p>
+                <div class="d-flex gap-2">
+                    @foreach(session('suggested_sessions') as $suggested)
+                    <button type="button" class="btn btn-sm btn-danger rounded-pill px-3" onclick="setSession('{{ strtolower($suggested) }}')">
+                        Switch to {{ $suggested }}
+                    </button>
+                    @endforeach
+                </div>
+            </div>
+            @endif
         </div>
         @endif
 
@@ -129,20 +238,20 @@
         @if(!session('show_assignment') && !session('no_doctor_available'))
         <ul class="nav nav-pills nav-pills-custom justify-content-center" id="pills-tab" role="tablist">
             <li class="nav-item flex-grow-1" role="presentation">
-                <button class="nav-link w-100 {{ $pType === 'new' ? 'active' : '' }}"
-                    onclick="setPatientType('new')" type="button">
+                <button class="nav-link w-100 tab-btn {{ $pType === 'new' ? 'active' : '' }}"
+                    data-type="new" onclick="setPatientType('new')" type="button">
                     <i class="bi bi-person-plus-fill me-2"></i> New Registration
                 </button>
             </li>
             <li class="nav-item flex-grow-1" role="presentation">
-                <button class="nav-link w-100 {{ $pType === 'old' ? 'active' : '' }}"
-                    onclick="setPatientType('old')" type="button">
+                <button class="nav-link w-100 tab-btn {{ $pType === 'old' ? 'active' : '' }}"
+                    data-type="old" onclick="setPatientType('old')" type="button">
                     <i class="bi bi-person-check-fill me-2"></i> Returning Patient
                 </button>
             </li>
             <li class="nav-item flex-grow-1" role="presentation">
-                <button class="nav-link w-100 {{ $pType === 'online' ? 'active' : '' }}"
-                    onclick="setPatientType('online')" type="button">
+                <button class="nav-link w-100 tab-btn {{ $pType === 'online' ? 'active' : '' }}"
+                    data-type="online" onclick="setPatientType('online')" type="button">
                     <i class="bi bi-globe2 me-2"></i> Online Bookings
                     @if($onlineBookings->count() > 0)
                     <span class="badge rounded-pill bg-danger ms-2">{{ $onlineBookings->count() }}</span>
@@ -155,6 +264,33 @@
         <form method="post" action="{{ route('receptionist.patient.store') }}" id="reception-patient-form" enctype="multipart/form-data">
             @csrf
             <input type="hidden" name="patient_type" id="patient_type" value="{{ $pType }}">
+
+            <div class="mb-4" id="sessionSelectionSection" style="display: {{ $pType === 'online' ? 'none' : 'block' }};">
+                <label for="booking_session" class="form-label-modern">Consultation Session</label>
+                <div class="d-flex gap-3">
+                    <div class="flex-grow-1">
+                        <input type="radio" class="btn-check" name="booking_session" id="session_morning" value="morning" {{ old('booking_session', 'morning') === 'morning' ? 'checked' : '' }} checked>
+                        <label class="session-btn-custom w-100 fw-bold" for="session_morning">
+                            <i class="bi bi-sun-fill d-block fs-3 mb-2"></i>
+                            Morning
+                        </label>
+                    </div>
+                    <div class="flex-grow-1">
+                        <input type="radio" class="btn-check" name="booking_session" id="session_afternoon" value="afternoon" {{ old('booking_session') === 'afternoon' ? 'checked' : '' }}>
+                        <label class="session-btn-custom w-100 fw-bold" for="session_afternoon">
+                            <i class="bi bi-brightness-high-fill d-block fs-3 mb-2"></i>
+                            Afternoon
+                        </label>
+                    </div>
+                    <div class="flex-grow-1">
+                        <input type="radio" class="btn-check" name="booking_session" id="session_evening" value="evening" {{ old('booking_session') === 'evening' ? 'checked' : '' }}>
+                        <label class="session-btn-custom w-100 fw-bold" for="session_evening">
+                            <i class="bi bi-moon-stars-fill d-block fs-3 mb-2"></i>
+                            Evening
+                        </label>
+                    </div>
+                </div>
+            </div>
 
             @if(!session('show_assignment') && !session('no_doctor_available'))
 
@@ -204,42 +340,52 @@
                         @error('age')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
                     </div>
                 </div>
-
                 <div class="mb-4" id="symptomsSection_new">
-                    <label for="symptoms_new" class="form-label-modern">Chief Complaint / Symptoms</label>
-                    <textarea class="form-control form-control-modern @error('health_problem') is-invalid @enderror"
-                        id="symptoms_new" name="health_problem" rows="2"
-                        placeholder="Describe today's symptoms in detail..." style="background-color: #f8fafc;">{{ old('health_problem') }}</textarea>
-                    @error('health_problem')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                    <label for="symptoms_new" class="form-label-modern">Health Concern / Symptoms</label>
+                    <div class="input-group-modern">
+                        <i class="bi bi-chat-dots-fill" style="top: 1.5rem; transform: none;"></i>
+                        <textarea class="form-control form-control-modern @error('health_problem') is-invalid @enderror"
+                            id="symptoms_new" name="health_problem" rows="3"
+                            placeholder="Describe today's symptoms in detail..." style="padding-top: 1.25rem;">{{ old('health_problem') }}</textarea>
+                    </div>
+                    @error('health_problem')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
                 </div>
+
             </div>
 
             <!-- OLD PATIENT SECTION -->
             <div id="oldPatientSection" style="display: {{ $pType === 'old' ? 'block' : 'none' }};">
-                        <div class="row g-2 mb-3">
-                            <div class="col-md-3">
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-4">
                                 <label for="patient_id" class="form-label-modern">Registered Patient ID</label>
                                 <div class="input-group-modern">
-                                    <i class="bi bi-person-vcard-fill" style="font-size: 0.9rem; left: 0.75rem;"></i>
+                                    <i class="bi bi-person-vcard-fill"></i>
                                     <input type="text" class="form-control form-control-modern @error('patient_id') is-invalid @enderror"
-                                        id="patient_id" name="patient_id" value="{{ old('patient_id') }}" placeholder="ID (e.g. 101)" style="padding-left: 2.2rem;">
+                                        id="patient_id" name="patient_id" value="{{ old('patient_id') }}" placeholder="Enter ID (e.g. 101)">
                                 </div>
-                                @error('patient_id')<div class="invalid-feedback d-block" style="font-size: 0.7rem;">{{ $message }}</div>@enderror
+                                @error('patient_id')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
                             </div>
-                            <div class="col-md-5">
+                            <div class="col-md-8">
                                 <label class="form-label-modern">Verification Name</label>
                                 <div class="input-group-modern">
-                                    <i class="bi bi-check-circle-fill text-muted" id="verification_icon" style="font-size: 0.9rem; left: 0.75rem;"></i>
+                                    <i class="bi bi-check-circle-fill text-muted" id="verification_icon"></i>
                                     <input type="text" class="form-control form-control-modern" readonly id="verification_name_input"
-                                        placeholder="Searching..." style="background-color: #f8fafc; border-style: dashed; padding-left: 2.2rem;">
+                                        placeholder="Verified automatically" style="background-color: #f8fafc; border-style: dashed;">
                                 </div>
                             </div>
                         </div>
-                        <div class="mb-3" id="symptomsSection_old" style="max-width: 800px;">
+                        <div class="mb-4" id="symptomsSection_old">
                             <label for="symptoms_old" class="form-label-modern">Current Symptoms</label>
-                            <textarea class="form-control form-control-modern @error('health_problem') is-invalid @enderror"
-                                id="symptoms_old" name="health_problem" rows="2"
-                                placeholder="Describe today's symptoms..." style="background-color: #f8fafc;">{{ old('health_problem') }}</textarea>
+                            <div class="input-group-modern">
+                                <i class="bi bi-chat-dots-fill" style="top: 1.5rem; transform: none;"></i>
+                                <textarea class="form-control form-control-modern @error('health_problem') is-invalid @enderror"
+                                    id="symptoms_old" name="health_problem" rows="3"
+                                    placeholder="Describe today's symptoms..." style="padding-top: 1.25rem;">{{ old('health_problem') }}</textarea>
+                            </div>
+                        </div>
+                        <div id="quickAvailability" class="mb-4" style="display:none;">
+                            <label class="small fw-bold text-muted mb-2 text-uppercase" style="letter-spacing:0.05em;">Quick Session Guide</label>
+                            <div id="doctorSuggestionsList" class="d-flex flex-wrap gap-2"></div>
                         </div>
                     </div>
 
@@ -318,8 +464,9 @@
                     </div>
 
                     <div class="d-grid mt-5">
-                        <button type="submit" name="decision" value="book" class="btn btn-primary btn-lg py-3 fw-bold shadow-sm rounded-4">
-                            Search Available Doctors & Triage
+                        <button type="submit" name="decision" value="book" class="btn btn-lg py-3 fw-bold shadow-sm rounded-4 text-white" 
+                            style="background: linear-gradient(135deg, #0ea5e9, #2563eb); border: none; font-size: 1.1rem; letter-spacing: 0.02em;">
+                            <i class="bi bi-search me-2"></i> Find Available Doctors
                         </button>
                     </div>
                     @endif
@@ -332,8 +479,8 @@
                                 <i class="bi bi-check2 fs-4"></i>
                             </div>
                             <div>
-                                <h4 class="fw-bold m-0">Review & Assign Physician</h4>
-                                <p class="text-muted small m-0">Match the patient with an available doctor</p>
+                                <h4 class="fw-bold m-0">Select Doctor for Consultation</h4>
+                                <p class="text-muted small m-0">Assign this patient to a physician</p>
                             </div>
                         </div>
 
@@ -378,7 +525,7 @@
 
                         <div class="d-grid gap-3">
                             <button type="submit" name="decision" value="final_confirm" class="btn btn-lg py-3 fw-bold rounded-4 shadow-sm" style="background:linear-gradient(135deg,#0ea5e9,#38bdf8); color:#fff;">
-                                ✅ CONST (Start Consultation)
+                                ✅ Confirm Appointment & Notify Doctor
                             </button>
                             <button type="button" class="btn btn-link text-muted fw-bold text-decoration-none" onclick="window.location.reload();">
                                 ← Back to Details
@@ -393,6 +540,7 @@
                     <input type="hidden" name="age" value="{{ old('age') }}">
                     <input type="hidden" name="patient_id" value="{{ old('patient_id') }}">
                     <input type="hidden" name="health_problem" value="{{ old('health_problem') }}">
+                    <input type="hidden" name="booking_session" value="{{ old('booking_session') }}">
                     <input type="hidden" name="patient_type" value="{{ old('patient_type') }}">
                     @endif
 
@@ -404,7 +552,7 @@
                             </div>
                             <h4 class="fw-bold m-0 text-danger">No Doctor Available</h4>
                         </div>
-                        <p class="mb-4">All clinicians are currently busy. Move to waiting list?</p>
+                        <p class="mb-4">All clinicians are currently busy. Would you like to add this patient to the waiting list?</p>
                         <div class="d-grid gap-2">
                             <button type="submit" name="decision" value="wait_call" class="btn btn-warning btn-lg py-3 fw-bold rounded-4">⏳ WAIT + CALL</button>
                             <button type="submit" name="decision" value="cancel" class="btn btn-outline-danger py-2 rounded-4">Discard Entry</button>
@@ -417,31 +565,48 @@
 
 <script>
     function setPatientType(type) {
-        document.getElementById('patient_type').value = type;
-        document.getElementById('newPatientSection').style.display = (type === 'new' ? 'block' : 'none');
-        document.getElementById('oldPatientSection').style.display = (type === 'old' ? 'block' : 'none');
-        document.getElementById('onlinePatientSection').style.display = (type === 'online' ? 'block' : 'none');
+        // Update hidden input
+        const typeInput = document.getElementById('patient_type');
+        if (typeInput) typeInput.value = type;
+        
+        // Toggle Sections
+        const newSec = document.getElementById('newPatientSection');
+        const oldSec = document.getElementById('oldPatientSection');
+        const onlineSec = document.getElementById('onlinePatientSection');
+        const sessSec = document.getElementById('sessionSelectionSection');
+        
+        if (newSec) newSec.style.display = (type === 'new' ? 'block' : 'none');
+        if (oldSec) oldSec.style.display = (type === 'old' ? 'block' : 'none');
+        if (onlineSec) onlineSec.style.display = (type === 'online' ? 'block' : 'none');
+        if (sessSec) sessSec.style.display = (type === 'online' ? 'none' : 'block');
 
-        // Enable/Disable fields to prevent duplicate submission
-        const symptomsNew = document.getElementById('symptoms_new');
-        const symptomsOld = document.getElementById('symptoms_old');
-        if (symptomsNew) symptomsNew.disabled = (type !== 'new');
-        if (symptomsOld) symptomsOld.disabled = (type !== 'old');
+        // Enable/Disable fields to ensure only relevant fields are submitted
+        const newFields = ['name', 'phone', 'email', 'age', 'symptoms_new'];
+        newFields.forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.disabled = (type !== 'new');
+        });
 
-        // Hide the main submit button if on online tab (actions are in the table)
+        const oldFields = ['patient_id', 'symptoms_old'];
+        oldFields.forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.disabled = (type !== 'old');
+        });
+
+        // Toggle Main Submit Button
         const mainSubmit = document.querySelector('button[value="book"]');
         if (mainSubmit) mainSubmit.style.display = (type === 'online' ? 'none' : 'block');
 
-        // Update active state of tabs
-        document.querySelectorAll('.nav-pills-custom .nav-link').forEach(btn => {
-            btn.classList.remove('active');
-            if ((type === 'new' && btn.innerText.includes('New')) ||
-                (type === 'old' && btn.innerText.includes('Returning')) ||
-                (type === 'online' && btn.innerText.includes('Online'))) {
-                btn.classList.add('active');
-            }
+        // Update Tab Active UI
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.classList.toggle('active', btn.getAttribute('data-type') === type);
         });
     }
+
+    // Initialize on page load
+    document.addEventListener('DOMContentLoaded', function() {
+        setPatientType('{{ $pType }}');
+    });
 
     function preFillTriage(data) {
         // Switch to 'new' type logic for assignment but keep data
@@ -618,7 +783,34 @@
                             verificationIcon.classList.remove('text-muted', 'text-danger');
                             verificationIcon.classList.add('text-success');
 
-                            // Success haptic-like feedback or toast if needed
+                            // If we want to show doctor session info in real-time lookup
+                            const quickAvail = document.getElementById('quickAvailability');
+                            const suggestList = document.getElementById('doctorSuggestionsList');
+                            
+                            if (data.doctors && data.doctors.length > 0) {
+                                quickAvail.style.display = 'block';
+                                suggestList.innerHTML = '';
+                                
+                                data.doctors.slice(0, 3).forEach(doc => {
+                                    const div = document.createElement('div');
+                                    div.className = 'p-2 rounded-3 border bg-white shadow-sm small';
+                                    div.style.minWidth = '180px';
+                                    
+                                    let sessions = [];
+                                    if (doc.available_morning) sessions.push('<span class="badge bg-success-subtle text-success">Morn</span>');
+                                    if (doc.available_afternoon) sessions.push('<span class="badge bg-info-subtle text-info">Aft</span>');
+                                    if (doc.available_evening) sessions.push('<span class="badge bg-warning-subtle text-warning">Eve</span>');
+                                    
+                                    div.innerHTML = `
+                                        <div class="fw-bold text-dark">Dr. ${doc.name}</div>
+                                        <div class="text-muted mb-1" style="font-size:0.7rem;">${doc.specialization}</div>
+                                        <div class="d-flex gap-1">${sessions.join('') || '<span class="text-danger">None</span>'}</div>
+                                    `;
+                                    suggestList.appendChild(div);
+                                });
+                            } else {
+                                quickAvail.style.display = 'none';
+                            }
                         } else {
                             verificationInput.value = '';
                             verificationInput.placeholder = 'Patient not found';
@@ -632,6 +824,21 @@
                     });
             }, 500); // 500ms debounce
         });
+    }
+
+    // Session helper
+    function setSession(session) {
+        const radio = document.getElementById('session_' + session);
+        if (radio) {
+            radio.checked = true;
+            Swal.fire({
+                title: 'Session Switched',
+                text: `Form updated to ${session.charAt(0).toUpperCase() + session.slice(1)} session.`,
+                icon: 'success',
+                timer: 1500,
+                showConfirmButton: false
+            });
+        }
     }
 </script>
 @endsection

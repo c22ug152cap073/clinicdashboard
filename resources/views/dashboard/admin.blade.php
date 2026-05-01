@@ -190,7 +190,7 @@
                         </div>
                         <div class="stat-info">
                             <h4>{{ number_format($newToday) }}</h4>
-                            <p>Today's Appointments</p>
+                            <p>Confirmed Consultations</p>
                         </div>
                     </div>
                 </div>
@@ -213,7 +213,7 @@
                 <div class="col-md-6">
                     <div class="patient-list">
                         <div class="d-flex justify-content-between align-items-center mb-4">
-                            <h5 class="m-0 fw-bold">Newly Registered</h5>
+                            <h5 class="m-0 fw-bold">Recent Patient Registrations</h5>
                             <a href="{{ route('admin.patients.index', ['type' => 'new']) }}" class="btn btn-sm btn-light text-primary fw-bold">View All</a>
                         </div>
                         <div class="table-responsive">
@@ -274,7 +274,7 @@
                 <div class="col-md-6">
                     <div class="patient-list">
                         <div class="d-flex justify-content-between align-items-center mb-4">
-                            <h5 class="m-0 fw-bold">Returning Patients</h5>
+                            <h5 class="m-0 fw-bold">Patient Follow-ups</h5>
                             <a href="{{ route('admin.patients.index', ['type' => 'returning']) }}" class="btn btn-sm btn-light text-success fw-bold">View All</a>
                         </div>
                         <div class="table-responsive">

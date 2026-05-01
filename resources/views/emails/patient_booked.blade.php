@@ -17,6 +17,6 @@
         <li><strong>Health Problem:</strong> {{ $patient->health_problem }}</li>
     </ul>
     <p>Thank you for choosing our clinic.</p>
-    <p>Best regards,<br/>ClinicPro Team</p>
+    <p>Best regards,<br/>ClinicDash Team</p>
 </body>
 </html>

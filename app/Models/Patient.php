@@ -43,6 +43,7 @@ class Patient extends Model
         'cancellation_reason',
         'notified_patient_on_cancel',
         'doctor_id',
+        'booking_session',
         'report_file',
         'is_phone_verified',
         'is_email_verified',

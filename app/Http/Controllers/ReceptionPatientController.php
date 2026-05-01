@@ -18,6 +18,7 @@ class ReceptionPatientController extends Controller
         $rules = [
             'patient_type' => 'required|in:new,old,online',
             'health_problem' => 'required|string|max:5000',
+            'booking_session' => 'nullable|string|in:morning,afternoon,evening',
         ];
 
         if ($request->input('patient_type') === 'new') {
@@ -50,6 +51,7 @@ class ReceptionPatientController extends Controller
                     'health_problem' => $validated['health_problem'],
                     'status'         => 'pending',
                     'booking_status' => 'waiting',
+                    'booking_session' => $validated['booking_session'] ?? 'morning',
                     'is_completed'   => false,
                 ]);
 
@@ -78,6 +80,7 @@ class ReceptionPatientController extends Controller
                     'email' => $validated['email'],
                     'age' => $validated['age'],
                     'health_problem' => $validated['health_problem'],
+                    'booking_session' => $validated['booking_session'] ?? 'morning',
                     'status' => 'pending',
                     'booking_status' => 'waiting'
                 ]);
@@ -121,6 +124,7 @@ class ReceptionPatientController extends Controller
                     'age'            => $oldRecord->age,
                     'health_problem' => $validated['health_problem'],
                     'doctor_id'      => $doctorId,
+                    'booking_session' => $validated['booking_session'] ?? 'morning',
                     'status'         => 'booked',
                     'booking_status' => 'booked',
                     'is_completed'   => false,
@@ -154,6 +158,7 @@ class ReceptionPatientController extends Controller
                         'age' => $validated['age'],
                         'health_problem' => $validated['health_problem'],
                         'doctor_id' => $doctorId,
+                        'booking_session' => $validated['booking_session'] ?? 'morning',
                         'status' => 'booked',
                         'booking_status' => 'booked'
                     ]);
@@ -167,6 +172,7 @@ class ReceptionPatientController extends Controller
                         'age'            => $validated['age'],
                         'health_problem' => $validated['health_problem'],
                         'doctor_id' => $doctorId,
+                        'booking_session' => $validated['booking_session'] ?? 'morning',
                         'status' => 'booked',
                         'booking_status' => 'booked'
                     ]);
@@ -202,59 +208,37 @@ class ReceptionPatientController extends Controller
         // STEP 1: SHOW DOCTOR ASSIGNMENT OPTIONS
         $symptoms = strtolower($validated['health_problem']);
 
-        // Find ALL available doctors
+        // Find ALL available doctors based on session
+        $session = $request->input('booking_session', 'morning');
+        $sessionField = 'available_' . $session;
+
         $availableDoctors = \App\Models\User::where('role', 'doctor')
             ->where('is_available', true)
+            ->where($sessionField, true)
             ->get();
 
         if ($availableDoctors->isEmpty()) {
-            // Automatically Create/Update as CANCELLED
-            if ($request->input('patient_type') === 'old') {
-                $oldRecord = $this->resolvePatientByIdOrUid($validated['patient_id']);
-                $patient = Patient::create([
-                    'patient_uid'    => $oldRecord->patient_uid ?: $oldRecord->id,
-                    'name'           => $oldRecord->name,
-                    'phone'          => $oldRecord->phone,
-                    'email'          => $oldRecord->email,
-                    'age'            => $oldRecord->age,
-                    'health_problem' => $validated['health_problem'],
-                    'status'         => 'cancelled',
-                    'booking_status' => 'cancelled',
-                    'is_completed'   => false,
-                ]);
-            } else {
-                if ($request->filled('booking_id')) {
-                    $patient = Patient::findOrFail($request->booking_id);
-                    $patient->update([
-                        'status'         => 'cancelled',
-                        'booking_status' => 'cancelled',
-                    ]);
-                } else {
-                    $nextUid = (int) \App\Models\Patient::max('patient_uid') + 1;
-                    $patient = Patient::create([
-                        'patient_uid'    => $nextUid,
-                        'name'           => $validated['name'],
-                        'phone'          => $validated['phone'],
-                        'email'          => $validated['email'],
-                        'age'            => $validated['age'],
-                        'health_problem' => $validated['health_problem'],
-                        'status'         => 'cancelled',
-                        'booking_status' => 'cancelled'
-                    ]);
+            // Find ALTERNATIVE session for ANY doctor
+            $alternatives = [];
+            foreach (['morning', 'afternoon', 'evening'] as $s) {
+                if ($s === $session) continue;
+                $count = \App\Models\User::where('role', 'doctor')
+                    ->where('is_available', true)
+                    ->where('available_' . $s, true)
+                    ->count();
+                if ($count > 0) {
+                    $alternatives[] = ucfirst($s);
                 }
             }
 
-            // Send Apology Email
-            if ($patient->email) {
-                try {
-                    \Illuminate\Support\Facades\Mail::to($patient->email)->send(new \App\Mail\AppointmentCancelledNoDoctor($patient));
-                } catch (\Exception $e) {
-                    \Log::error("Apology mail failed: " . $e->getMessage());
-                }
-            }
-
+            // Also check for ANY doctor available NOW in current session (already checked, but maybe we can suggest a different specialization if we were filtering?)
+            // Actually $availableDoctors is already the list of ALL doctors in this session.
+            
             return redirect()->route('receptionist.dashboard')
-                ->with('error', 'Appointment automatically cancelled: No doctors are currently available. An apology email has been sent to ' . $patient->name);
+                ->with('error', 'No doctors available in ' . ucfirst($session) . ' session.')
+                ->with('suggested_sessions', $alternatives)
+                ->with('no_doctor_available', true)
+                ->withInput();
         }
 
         // Suggest a doctor based on specialization mapping
@@ -353,6 +337,9 @@ class ReceptionPatientController extends Controller
                 'name' => $doc->name,
                 'specialization' => $doc->specialization ?? 'General',
                 'is_recommended' => ($doc->specialization === $suggestedSpec),
+                'available_morning' => (bool)$doc->available_morning,
+                'available_afternoon' => (bool)$doc->available_afternoon,
+                'available_evening' => (bool)$doc->available_evening,
             ];
         })->sortByDesc('is_recommended')->values();
 
@@ -391,7 +378,8 @@ class ReceptionPatientController extends Controller
     {
         $request->validate([
             'doctor_id' => 'required|exists:users,id',
-            'is_available' => 'required|boolean'
+            'is_available' => 'required|boolean',
+            'session' => 'nullable|string|in:morning,afternoon,evening'
         ]);
 
         $doctor = \App\Models\User::findOrFail($request->doctor_id);
@@ -400,12 +388,28 @@ class ReceptionPatientController extends Controller
             return response()->json(['error' => 'Unauthorized'], 403);
         }
 
-        $doctor->update(['is_available' => $request->is_available]);
+        $session = $request->input('session');
+        $isAvailable = $request->is_available;
+
+        if ($session) {
+            $field = 'available_' . $session;
+            $doctor->update([$field => $isAvailable]);
+            
+            // If all sessions are off, we could also toggle is_available, but let's keep it simple
+            // and assume is_available is the master switch if needed. 
+            // For now, we'll just update the session.
+        } else {
+            // General toggle
+            $doctor->update(['is_available' => $isAvailable]);
+        }
 
         return response()->json([
             'success' => true,
             'message' => 'Status updated for ' . $doctor->name,
-            'is_available' => $doctor->is_available
+            'is_available' => $doctor->is_available,
+            'available_morning' => $doctor->available_morning,
+            'available_afternoon' => $doctor->available_afternoon,
+            'available_evening' => $doctor->available_evening,
         ]);
     }
 

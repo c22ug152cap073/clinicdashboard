@@ -48,7 +48,7 @@
     </table>
 
     <div class="footer">
-        &copy; {{ date('Y') }} Clinic Management System. All rights reserved.
+        &copy; {{ date('Y') }} {{ config('app.name', 'ClinicDash') }}. All rights reserved.
     </div>
 </body>
 </html>

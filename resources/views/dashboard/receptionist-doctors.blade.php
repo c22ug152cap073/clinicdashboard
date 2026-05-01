@@ -26,8 +26,10 @@
                 <tr>
                     <th class="ps-4 py-3 border-0 text-uppercase small fw-bold text-muted" style="letter-spacing: 0.05em;">Doctor</th>
                     <th class="py-3 border-0 text-uppercase small fw-bold text-muted" style="letter-spacing: 0.05em;">Specialization</th>
-                    <th class="py-3 border-0 text-uppercase small fw-bold text-muted" style="letter-spacing: 0.05em;">Current Status</th>
-                    <th class="py-3 border-0 text-center text-uppercase small fw-bold text-muted pe-4" style="letter-spacing: 0.05em;">Action</th>
+                    <th class="py-3 border-0 text-center text-uppercase small fw-bold text-muted" style="letter-spacing: 0.05em;">Morning</th>
+                    <th class="py-3 border-0 text-center text-uppercase small fw-bold text-muted" style="letter-spacing: 0.05em;">Afternoon</th>
+                    <th class="py-3 border-0 text-center text-uppercase small fw-bold text-muted" style="letter-spacing: 0.05em;">Evening</th>
+                    <th class="py-3 border-0 text-center text-uppercase small fw-bold text-muted pe-4" style="letter-spacing: 0.05em;">Duty</th>
                 </tr>
             </thead>
             <tbody class="border-top-0">
@@ -50,26 +52,51 @@
                             {{ $doctor->specialization ?? 'General Practitioner' }}
                         </span>
                     </td>
-                    <td class="py-3">
-                        <div id="status-badge-{{ $doctor->id }}">
-                            @if($doctor->is_available)
-                                <span class="badge bg-success rounded-pill px-3 py-2 fw-medium">
-                                    Available
-                                </span>
-                            @else
-                                <span class="badge bg-danger rounded-pill px-3 py-2 fw-medium">
-                                    Unavailable
-                                </span>
-                            @endif
+                    <td class="py-3 text-center">
+                        <div class="form-check form-switch d-inline-block">
+                            <input class="form-check-input status-toggle" type="checkbox" role="switch" 
+                                   data-doctor-id="{{ $doctor->id }}" 
+                                   data-session="morning"
+                                   id="toggle-morning-{{ $doctor->id }}"
+                                   {{ $doctor->available_morning ? 'checked' : '' }}
+                                   style="width: 40px; height: 20px; cursor: pointer;">
+                        </div>
+                    </td>
+                    <td class="py-3 text-center">
+                        <div class="form-check form-switch d-inline-block">
+                            <input class="form-check-input status-toggle" type="checkbox" role="switch" 
+                                   data-doctor-id="{{ $doctor->id }}" 
+                                   data-session="afternoon"
+                                   id="toggle-afternoon-{{ $doctor->id }}"
+                                   {{ $doctor->available_afternoon ? 'checked' : '' }}
+                                   style="width: 40px; height: 20px; cursor: pointer;">
+                        </div>
+                    </td>
+                    <td class="py-3 text-center">
+                        <div class="form-check form-switch d-inline-block">
+                            <input class="form-check-input status-toggle" type="checkbox" role="switch" 
+                                   data-doctor-id="{{ $doctor->id }}" 
+                                   data-session="evening"
+                                   id="toggle-evening-{{ $doctor->id }}"
+                                   {{ $doctor->available_evening ? 'checked' : '' }}
+                                   style="width: 40px; height: 20px; cursor: pointer;">
                         </div>
                     </td>
                     <td class="py-3 text-center pe-4">
                         <div class="form-check form-switch d-inline-block">
                             <input class="form-check-input status-toggle" type="checkbox" role="switch" 
                                    data-doctor-id="{{ $doctor->id }}" 
+                                   data-session=""
                                    id="toggle-{{ $doctor->id }}"
                                    {{ $doctor->is_available ? 'checked' : '' }}
                                    style="width: 45px; height: 22px; cursor: pointer;">
+                        </div>
+                        <div id="status-badge-{{ $doctor->id }}" class="mt-1">
+                            @if($doctor->is_available)
+                                <small class="text-success fw-bold">ON DUTY</small>
+                            @else
+                                <small class="text-danger fw-bold">OFF</small>
+                            @endif
                         </div>
                     </td>
                 </tr>
@@ -242,16 +269,20 @@ document.querySelectorAll('.status-toggle').forEach(toggle => {
             },
             body: JSON.stringify({
                 doctor_id: doctorId,
-                is_available: isAvailable
+                is_available: isAvailable,
+                session: this.dataset.session || null
             })
         })
         .then(response => response.json())
         .then(data => {
             if (data.success) {
-                if (data.is_available) {
-                    badgeContainer.innerHTML = `<span class="badge bg-success rounded-pill px-3 py-2 fw-medium">Available</span>`;
-                } else {
-                    badgeContainer.innerHTML = `<span class="badge bg-danger rounded-pill px-3 py-2 fw-medium">Unavailable</span>`;
+                if (!this.dataset.session) {
+                    // Update master badge
+                    if (data.is_available) {
+                        badgeContainer.innerHTML = `<small class="text-success fw-bold">ON DUTY</small>`;
+                    } else {
+                        badgeContainer.innerHTML = `<small class="text-danger fw-bold">OFF</small>`;
+                    }
                 }
                 
                 Swal.fire({

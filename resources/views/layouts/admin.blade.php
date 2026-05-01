@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@yield('title', 'Admin — ClinicPro')</title>
+    <title>@yield('title', 'Admin — ClinicDash')</title>
     
     <!-- Google Fonts: Outfit -->
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -294,9 +294,9 @@
     <div class="sidebar">
         <div class="sidebar-header">
             <div style="background: linear-gradient(135deg,#0ea5e9,#38bdf8); width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 10px rgba(14,165,233,0.3);">
-                <i class="bi bi-heart-pulse-fill text-white"></i>
+                <i class="bi bi-hospital-fill text-white"></i>
             </div>
-            ClinicPro
+            ClinicDash
         </div>
         
         <div class="sidebar-nav">
@@ -305,19 +305,19 @@
                     <i class="bi bi-grid-1x2-fill"></i> Dashboard
                 </a>
                 <a href="{{ route('receptionist.dashboard') }}" class="nav-link-custom {{ request()->routeIs('receptionist.*') ? 'active' : '' }}">
-                    <i class="bi bi-front"></i> Book Appointment
+                    <i class="bi bi-front"></i> Patient Registration
                 </a>
                 <a href="{{ route('admin.staff.index') }}" class="nav-link-custom {{ request()->routeIs('admin.staff.*') ? 'active' : '' }}">
                     <i class="bi bi-people-fill"></i> Staff Members
                 </a>
                 <a href="{{ route('doctor.dashboard') }}" class="nav-link-custom {{ request()->routeIs('doctor.dashboard') ? 'active' : '' }}">
-                    <i class="bi bi-person-badge-fill"></i> Doctor Portal
+                    <i class="bi bi-person-badge-fill"></i> Physician Portal
                 </a>
                 <a href="{{ route('admin.patients.index') }}" class="nav-link-custom {{ request()->routeIs('admin.patients.*') ? 'active' : '' }}">
-                    <i class="bi bi-file-earmark-medical-fill"></i> Medical Records
+                    <i class="bi bi-file-earmark-medical-fill"></i> Patient Records
                 </a>
                 <a href="{{ route('admin.settings.index') }}" class="nav-link-custom {{ request()->routeIs('admin.settings.*') ? 'active' : '' }}">
-                    <i class="bi bi-gear-fill"></i> contact details
+                    <i class="bi bi-gear-fill"></i> Clinic Settings
                 </a>
             @elseif(auth()->user()->role === 'doctor')
                 <a href="{{ route('doctor.dashboard') }}" class="nav-link-custom {{ request()->routeIs('doctor.dashboard') ? 'active' : '' }}">
@@ -328,10 +328,10 @@
                 </a>
             @elseif(auth()->user()->role === 'receptionist')
                 <a href="{{ route('receptionist.dashboard') }}" class="nav-link-custom {{ request()->routeIs('receptionist.dashboard') && request()->get('type') !== 'old' ? 'active' : '' }}">
-                    <i class="bi bi-grid-fill"></i> New Patient Entry
+                    <i class="bi bi-grid-fill"></i> Register New Patient
                 </a>
                 <a href="{{ route('receptionist.dashboard', ['type' => 'old']) }}" class="nav-link-custom {{ request()->get('type') === 'old' ? 'active' : '' }}">
-                    <i class="bi bi-person-lines-fill"></i> old patient Entry
+                    <i class="bi bi-person-lines-fill"></i> Returning Patient
                 </a>
                 <a href="{{ route('receptionist.doctors.index') }}" class="nav-link-custom {{ request()->routeIs('receptionist.doctors.index') ? 'active' : '' }}">
                     <i class="bi bi-calendar2-check-fill"></i> Doctor Availability

@@ -17,7 +17,9 @@ use Illuminate\Notifications\Notifiable;
     'password',
     'role',
     'specialization',
-    'is_available',
+    'available_morning',
+    'available_afternoon',
+    'available_evening',
 
     // ✅ ADD THESE (for phone verification)
     'phone',

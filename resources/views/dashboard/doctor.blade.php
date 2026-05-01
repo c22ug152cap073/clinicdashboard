@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'Doctor Portal — ClinicPro')
+@section('title', 'Doctor Portal — ClinicDash')
 
 @section('content')
 <style>

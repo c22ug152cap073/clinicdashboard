@@ -115,7 +115,7 @@
 
         {{-- Right Actions --}}
         <div class="d-flex align-items-center gap-2">
-            @auth
+            @if(auth()->check() && !request()->routeIs('login.*'))
                 <form action="{{ route('logout') }}" method="post" class="m-0">
                     @csrf
                     <button type="submit"
@@ -125,12 +125,12 @@
                         <i class="bi bi-box-arrow-right me-1"></i> Log out
                     </button>
                 </form>
-            @else
+            @elseif(!request()->routeIs('login.*'))
                 <a href="javascript:history.back()"
                    style="background:#e0f2fe; color:#0284c7; border-radius:10px; padding:0.4rem 1rem; font-weight:600; font-size:0.875rem; text-decoration:none; transition:all 0.2s;">
                     <i class="bi bi-arrow-left me-1"></i> Back
                 </a>
-            @endauth
+            @endif
         </div>
     </div>
 </nav>

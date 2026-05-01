@@ -16,6 +16,6 @@
         <li><strong>Symptoms:</strong> {{ $patient->health_problem }}</li>
     </ul>
     <p>Please log in to the Book Appointment Terminal to review and assign a physician.</p>
-    <p>Best regards,<br/>ClinicPro System</p>
+    <p>Best regards,<br/>ClinicDash System</p>
 </body>
 </html>
