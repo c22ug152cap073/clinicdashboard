@@ -48,37 +48,54 @@
     align-items: flex-end;
     box-shadow: 0 2px 8px rgba(14, 165, 233, 0.06);
 }
-.filter-bar label { color: #0ea5e9; font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; margin-bottom: .35rem; display: block; }
+.filter-bar label { 
+    color: #0369a1; 
+    font-size: .7rem; 
+    font-weight: 800; 
+    text-transform: uppercase; 
+    letter-spacing: .08em; 
+    margin-bottom: .45rem; 
+    display: block; 
+}
 .filter-bar input,
 .filter-bar select {
     background: #f0f9ff;
     border: 1.5px solid var(--sky-border);
     color: var(--text-primary);
-    border-radius: 10px;
-    padding: .5rem .9rem;
-    height: 40px;
-    font-size: .9rem;
-    transition: border-color .2s, box-shadow .2s;
+    border-radius: 12px;
+    padding: .6rem 1rem;
+    height: 44px;
+    font-size: .92rem;
+    transition: all .2s ease;
     outline: none;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);
 }
 .filter-bar input:focus,
 .filter-bar select:focus {
     border-color: #0ea5e9;
-    box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.15);
+    background: #fff;
+    box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.1);
 }
-.filter-bar input { min-width: 240px; }
+.filter-bar input { min-width: 280px; }
 .filter-bar .btn-filter {
-    height: 40px;
-    padding: 0 1.2rem;
-    border-radius: 10px;
-    font-weight: 600;
-    font-size: .88rem;
+    height: 44px;
+    padding: 0 1.5rem;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: .9rem;
     background: linear-gradient(135deg, #0ea5e9, #38bdf8);
     border: none;
     color: #fff;
     cursor: pointer;
-    transition: opacity .2s, transform .15s;
-    box-shadow: 0 4px 10px rgba(14, 165, 233, 0.25);
+    transition: all .2s;
+    box-shadow: 0 4px 12px rgba(14, 165, 233, 0.2);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+.filter-bar .btn-filter:hover { 
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(14, 165, 233, 0.3);
 }
 .filter-bar .btn-filter:hover { opacity: .88; transform: translateY(-1px); }
 
@@ -332,7 +349,7 @@
         </div>
         <div style="display:flex;gap:.5rem;align-items:flex-end;">
             <button type="submit" class="btn-filter">
-                <i class="bi bi-funnel-fill me-1"></i> Apply Filter
+                <i class="bi bi-search"></i> Apply
             </button>
             @if(request()->anyFilled(['search', 'status', 'type']))
                 <a href="{{ route('admin.patients.index') }}" class="btn-filter" style="background:transparent;border:1px solid var(--card-border);color:var(--text-muted);text-decoration:none;display:flex;align-items:center;">
@@ -369,9 +386,7 @@
                 <th>Phone</th>
                 <th>Age</th>
                 <th>Health Problem</th>
-                <th>Booking</th>
-                <th>Submitted</th>
-                <th style="text-align:right;">Actions</th>
+                <th style="text-align:right;">Action</th>
             </tr>
         </thead>
         <tbody>
@@ -382,11 +397,6 @@
                 <td class="cell-muted">{{ $patient->phone ?? '—' }}</td>
                 <td class="cell-muted">{{ $patient->age ?? '—' }}</td>
                 <td class="cell-muted" style="max-width:220px;">{{ \Illuminate\Support\Str::limit($patient->health_problem, 80) }}</td>
-                <td>
-                    @php $bs = $patient->booking_status ?? 'submitted'; @endphp
-                    <span class="badge-status badge-{{ $bs }}">{{ ucfirst($bs) }}</span>
-                </td>
-                <td class="cell-muted" style="white-space:nowrap;font-size:.8rem;">{{ $patient->created_at->format('d M Y') }}</td>
                 <td style="text-align:right;white-space:nowrap;">
                     <a href="{{ route('admin.patients.edit', $patient->id) }}" class="btn-edit">
                         <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path stroke-linecap="round" stroke-linejoin="round" d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
@@ -396,7 +406,7 @@
             </tr>
         @empty
             <tr>
-                <td colspan="8">
+                <td colspan="6">
                     <div class="empty-state">
                         <svg width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5.586a1 1 0 0 1 .707.293l5.414 5.414a1 1 0 0 1 .293.707V19a2 2 0 0 1-2 2z"/></svg>
                         <p>No patient records found.</p>

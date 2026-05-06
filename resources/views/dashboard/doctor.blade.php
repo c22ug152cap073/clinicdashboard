@@ -28,100 +28,8 @@
         overflow: hidden;
         box-shadow: 0 4px 6px -1px rgba(14, 165, 233, 0.06);
     }
-</style>
 
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <div>
-        <h2 class="fw-bold m-0">Doctor Portal</h2>
-        <p class="text-muted m-0">Welcome back, Dr. {{ $user->name }}. You have <strong>{{ count($patients) }}</strong> patients to review.</p>
-    </div>
-</div>
-
-<div class="section-title-modern">
-    <i class="bi bi-funnel"></i> Queue Filters
-</div>
-
-<div class="filter-bar-modern mb-4 p-3 bg-white border rounded-4 shadow-sm">
-    <form method="GET" action="{{ route('doctor.dashboard') }}">
-        <div class="row g-3 align-items-end">
-            <div class="col-md-6">
-                <label class="form-label-modern mb-1">Search Patient</label>
-                <div class="input-group">
-                    <span class="input-group-text bg-light border-end-0"><i class="bi bi-search text-muted"></i></span>
-                    <input type="text" name="search" class="form-control border-start-0 ps-0" placeholder="Name, phone or symptom..." value="{{ request('search') }}">
-                </div>
-            </div>
-            <div class="col-md-3">
-                <label class="form-label-modern mb-1">Review Status</label>
-                <select name="status" class="form-select bg-light">
-                    <option value="">All Records</option>
-                    <option value="pending" @selected(request('status') === 'pending')>Pending Review</option>
-                    <option value="completed" @selected(request('status') === 'completed')>Completed</option>
-                </select>
-            </div>
-            <div class="col-md-3">
-                <button type="submit" class="btn btn-primary w-100 fw-bold rounded-pill" style="height: 40px; background: linear-gradient(135deg, #0ea5e9, #38bdf8); border: none;">
-                    Apply Filters
-                </button>
-            </div>
-        </div>
-    </form>
-</div>
-
-<div class="section-title-modern">
-    <i class="bi bi-journal-medical"></i> Patient Queue
-</div>
-
-<div class="table-card-modern">
-    <table class="table table-hover mb-0">
-        <thead class="table-light">
-            <tr>
-                <th class="ps-4 py-3">Patient ID</th>
-                <th class="py-3">Name & Visit Date</th>
-                <th class="py-3">Status</th>
-                <th class="text-end pe-4 py-3">Actions</th>
-            </tr>
-        </thead>
-        <tbody>
-            @forelse($history as $p)
-                <tr class="align-middle">
-                    <td class="ps-4">
-                        <span class="fw-bold text-primary">#{{ $p->patient_uid ?: $p->id }}</span>
-                    </td>
-                    <td>
-                        <div class="fw-bold">{{ $p->name }}</div>
-                        <div class="small text-muted">{{ $p->created_at->format('d M Y, h:i A') }}</div>
-                    </td>
-                    <td>
-                        @if($p->is_completed)
-                            <span class="badge rounded-pill bg-success-subtle text-success px-3">Completed</span>
-                        @else
-                            <span class="badge rounded-pill bg-warning-subtle text-warning px-3">In Review</span>
-                        @endif
-                    </td>
-                    <td class="text-end pe-4">
-                        <div class="d-flex justify-content-end gap-2">
-                            <a href="{{ route('admin.patients.edit', $p->id) }}" class="btn btn-sm btn-light border rounded-pill px-3">
-                                Edit
-                            </a>
-                            <a href="{{ route('doctor.patient.show', $p->id) }}" class="btn btn-sm btn-outline-primary rounded-pill px-3">
-                                View File
-                            </a>
-                        </div>
-                    </td>
-                </tr>
-            @empty
-                <tr>
-                    <td colspan="4" class="text-center py-5 text-muted">
-                        No historical records found.
-                    </td>
-                </tr>
-            @endforelse
-        </tbody>
-    </table>
-    
-    {{-- ── Pagination Toolbar ──────────────────────────────────── --}}
-    <style>
+    /* Pagination Styling */
     .pag-toolbar {
         display: flex;
         align-items: center;
@@ -201,58 +109,133 @@
         pointer-events: none;
         cursor: default;
     }
-    </style>
-    <div class="pag-toolbar">
-        {{-- Items per page --}}
-        <div class="pag-select">
-            <span class="pag-label">Items per page:</span>
-            <form method="GET" action="{{ route('doctor.dashboard') }}" id="perPageFormDocDash">
-                @foreach(request()->except(['per_page','page']) as $k => $v)
-                    <input type="hidden" name="{{ $k }}" value="{{ $v }}">
-                @endforeach
-                <select name="per_page" onchange="document.getElementById('perPageFormDocDash').submit()">
-                    @foreach([5,10,15,25,50] as $pp)
-                        <option value="{{ $pp }}" @selected($history->perPage() == $pp)>{{ $pp }}</option>
-                    @endforeach
-                </select>
-            </form>
-        </div>
+</style>
 
-        {{-- Range display --}}
-        <span class="pag-range">
-            <strong>{{ $history->firstItem() ?? 0 }}</strong>
-            –
-            <strong>{{ $history->lastItem() ?? 0 }}</strong>
-            of
-            <strong>{{ $history->total() }}</strong>
-        </span>
-
-        {{-- Navigation buttons --}}
-        <nav class="pag-nav" aria-label="Pagination">
-            @if($history->onFirstPage())
-                <span class="pag-btn disabled" title="First page">|&lt;</span>
-            @else
-                <a class="pag-btn" href="{{ $history->url(1) }}" title="First page">|&lt;</a>
-            @endif
-
-            @if($history->onFirstPage())
-                <span class="pag-btn disabled" title="Previous">&lt;</span>
-            @else
-                <a class="pag-btn" href="{{ $history->previousPageUrl() }}" title="Previous">&lt;</a>
-            @endif
-
-            @if($history->hasMorePages())
-                <a class="pag-btn" href="{{ $history->nextPageUrl() }}" title="Next">&gt;</a>
-            @else
-                <span class="pag-btn disabled" title="Next">&gt;</span>
-            @endif
-
-            @if($history->hasMorePages())
-                <a class="pag-btn" href="{{ $history->url($history->lastPage()) }}" title="Last page">&gt;|</a>
-            @else
-                <span class="pag-btn disabled" title="Last page">&gt;|</span>
-            @endif
-        </nav>
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold m-0">Doctor Portal</h2>
+        <p class="text-muted m-0">Welcome back, Dr. {{ $user->name }}. You have <strong>{{ count($patients) }}</strong> patients to review.</p>
     </div>
 </div>
+
+<div class="section-title-modern">
+    <i class="bi bi-funnel"></i> Queue Filters
+</div>
+
+<div class="filter-bar-modern mb-4 p-3 bg-white border rounded-4 shadow-sm">
+    <form method="GET" action="{{ route('doctor.dashboard') }}" id="searchForm">
+        <div class="row g-3 align-items-end">
+            <div class="col-md-9">
+                <label class="form-label-modern mb-1">Search Patient</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-light border-end-0"><i class="bi bi-search text-muted"></i></span>
+                    <input type="text" name="search" id="searchInput" class="form-control border-start-0 ps-0" placeholder="Name, phone or symptom..." value="{{ request('search') }}">
+                </div>
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-primary w-100 fw-bold rounded-pill" style="height: 40px; background: linear-gradient(135deg, #0ea5e9, #38bdf8); border: none;">
+                    Apply Filters
+                </button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<div class="section-title-modern">
+    <i class="bi bi-journal-medical"></i> Patient Queue
+</div>
+
+<div class="table-card-modern" id="tableContainer">
+    @include('dashboard.partials.doctor_table')
+</div>
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const searchForm = document.getElementById('searchForm');
+    const searchInput = document.getElementById('searchInput');
+    const tableContainer = document.getElementById('tableContainer');
+    let searchTimeout;
+
+    function fetchResults(query = null, url = null) {
+        let fetchUrl;
+        
+        if (url) {
+            // Preservation of search query during pagination
+            const urlObj = new URL(url);
+            const currentQuery = query || searchInput.value || document.getElementById('pageSearch').value;
+            if (currentQuery) urlObj.searchParams.set('search', currentQuery);
+            fetchUrl = urlObj.toString();
+        } else {
+            const currentQuery = query !== null ? query : (searchInput.value || document.getElementById('pageSearch').value);
+            const params = new URLSearchParams(new FormData(searchForm));
+            params.set('search', currentQuery);
+            fetchUrl = searchForm.action + '?' + params.toString();
+        }
+
+        tableContainer.style.opacity = '0.5';
+        tableContainer.style.pointerEvents = 'none';
+
+        fetch(fetchUrl, {
+            headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        })
+        .then(response => response.text())
+        .then(html => {
+            tableContainer.innerHTML = html;
+            tableContainer.style.opacity = '1';
+            tableContainer.style.pointerEvents = 'auto';
+            initPagination();
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            tableContainer.style.opacity = '1';
+            tableContainer.style.pointerEvents = 'auto';
+        });
+    }
+
+    // Register with global search bridge
+    window.pageSearchHandler = (query) => {
+        // Sync local input for visual consistency
+        if (searchInput) searchInput.value = query;
+        fetchResults(query);
+    };
+
+    function initPagination() {
+        document.querySelectorAll('.ajax-pag-link').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                fetchResults(null, this.href);
+            });
+        });
+
+        const perPageSelect = document.getElementById('perPageSelect');
+        if (perPageSelect) {
+            perPageSelect.addEventListener('change', function() {
+                const url = new URL(window.location.href);
+                url.searchParams.set('per_page', this.value);
+                fetchResults(null, url.toString());
+            });
+        }
+    }
+
+    // Local input handling
+    if (searchInput) {
+        searchInput.addEventListener('input', function() {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => fetchResults(), 500);
+        });
+    }
+
+    if (searchForm) {
+        searchForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            clearTimeout(searchTimeout);
+            fetchResults();
+        });
+    }
+
+    initPagination();
+});
+</script>
+@endpush
 @endsection

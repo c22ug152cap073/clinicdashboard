@@ -73,17 +73,17 @@
 
             <div class="card intake-card shadow-lg border-0">
                 <div class="card-header bg-white border-0 pt-5 px-5">
-                    <h1 class="display-6 fw-800 mb-2">Registration Form</h1>
+                    <h1 class="display-6 fw-800 mb-2">Appointment Booking</h1>
                     <p class="text-secondary lead mb-0">Your health is our priority. Please provide your information to book an appointment.</p>
                 </div>
                 <div class="card-body p-5">
                     <form method="post" action="{{ route('patients.store') }}" enctype="multipart/form-data">
                         @csrf
                         <div class="mb-3">
-                            <label for="name" class="form-label">Your Full Name</label>
-                            <input type="text" class="form-control @error('name') is-invalid @enderror" id="name"
-                                   name="name" value="{{ old('name') }}" required placeholder="e.g., John Doe">
-                            @error('name')
+                            <label for="patient_name" class="form-label fw-bold">Patient Full Name</label>
+                            <input type="text" class="form-control @error('patient_name') is-invalid @enderror" id="patient_name"
+                                   name="patient_name" value="{{ old('patient_name') }}" required placeholder="e.g., John Doe">
+                            @error('patient_name')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
@@ -97,40 +97,80 @@
                                 @enderror
                             </div>
                             <div class="col-md-6 mb-3">
-                                <label for="email" class="form-label fw-bold">Email Address</label>
+                                <label for="email" class="form-label fw-bold">Email Address <span class="text-muted">(Optional)</span></label>
                                 <input type="email" class="form-control @error('email') is-invalid @enderror" id="email"
-                                       name="email" value="{{ old('email') }}" required placeholder="e.g., patient@example.com">
+                                       name="email" value="{{ old('email') }}" placeholder="e.g., patient@example.com">
                                 @error('email')
                                     <div class="invalid-feedback d-block">{{ $message }}</div>
                                 @enderror
                             </div>
                         </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="age" class="form-label fw-bold">Your Age</label>
+                                <input type="number" class="form-control @error('age') is-invalid @enderror" id="age"
+                                       name="age" value="{{ old('age') }}" min="0" max="150" required placeholder="e.g., 25">
+                                @error('age')
+                                    <div class="invalid-feedback d-block">{{ $message }}</div>
+                                @enderror
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="gender" class="form-label fw-bold">Gender</label>
+                                <select class="form-select form-control @error('gender') is-invalid @enderror" id="gender" name="gender" required>
+                                    <option value="" disabled selected>Select Gender</option>
+                                    <option value="Male" {{ old('gender') == 'Male' ? 'selected' : '' }}>Male</option>
+                                    <option value="Female" {{ old('gender') == 'Female' ? 'selected' : '' }}>Female</option>
+                                    <option value="Other" {{ old('gender') == 'Other' ? 'selected' : '' }}>Other</option>
+                                </select>
+                                @error('gender')
+                                    <div class="invalid-feedback d-block">{{ $message }}</div>
+                                @enderror
+                            </div>
+                        </div>
+
                         <div class="mb-3">
-                            <label for="age" class="form-label">Your Age</label>
-                            <input type="number" class="form-control @error('age') is-invalid @enderror" id="age"
-                                   name="age" value="{{ old('age') }}" min="0" max="150" required placeholder="e.g., 25">
-                            @error('age')
-                                <div class="invalid-feedback">{{ $message }}</div>
+                            <label for="branch_id" class="form-label fw-bold">Select Clinic Branch</label>
+                            <select class="form-select form-control @error('branch_id') is-invalid @enderror" id="branch_id" name="branch_id" required>
+                                <option value="" disabled selected>Select a branch</option>
+                                @if(isset($branches))
+                                    @foreach($branches as $branch)
+                                        <option value="{{ $branch->id }}" {{ old('branch_id') == $branch->id ? 'selected' : '' }}>{{ $branch->name }} - {{ $branch->address }}</option>
+                                    @endforeach
+                                @endif
+                            </select>
+                            @error('branch_id')
+                                <div class="invalid-feedback d-block">{{ $message }}</div>
                             @enderror
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="appointment_date" class="form-label fw-bold">Preferred Date</label>
+                                <input type="date" class="form-control @error('appointment_date') is-invalid @enderror" id="appointment_date"
+                                       name="appointment_date" value="{{ old('appointment_date') }}" required min="{{ date('Y-m-d') }}">
+                                @error('appointment_date')
+                                    <div class="invalid-feedback d-block">{{ $message }}</div>
+                                @enderror
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="appointment_time" class="form-label fw-bold">Preferred Time</label>
+                                <input type="time" class="form-control @error('appointment_time') is-invalid @enderror" id="appointment_time"
+                                       name="appointment_time" value="{{ old('appointment_time') }}" required>
+                                @error('appointment_time')
+                                    <div class="invalid-feedback d-block">{{ $message }}</div>
+                                @enderror
+                            </div>
                         </div>
                         <div class="mb-3">
-                            <label for="health_problem" class="form-label">What is your health concern today?</label>
-                            <textarea class="form-control @error('health_problem') is-invalid @enderror"
-                                      id="health_problem" name="health_problem" rows="4"
-                                      required>{{ old('health_problem') }}</textarea>
-                            @error('health_problem')
+                            <label for="notes" class="form-label fw-bold">Symptoms</label>
+                            <textarea class="form-control @error('notes') is-invalid @enderror"
+                                      id="notes" name="notes" rows="4"
+                                      placeholder="Describe your symptoms in detail...">{{ old('notes') }}</textarea>
+                            @error('notes')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
-                        <div class="mb-4">
-                            <label for="report_files" class="form-label">Previous Laboratory Reports <span class="text-muted">(Optional PDF)</span></label>
-                            <input type="file" class="form-control @error('report_files') is-invalid @enderror" 
-                                   id="report_files" name="report_files[]" accept=".pdf" multiple>
-                            <small class="text-muted">You can upload multiple PDF reports if available.</small>
-                            @error('report_files')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
+
                         <div class="d-grid gap-2">
                             <button type="submit" class="btn btn-success">
                                 <i class="bi bi-calendar-check me-1"></i> Book My Appointment
@@ -151,7 +191,7 @@
         document.addEventListener('DOMContentLoaded', function() {
             const form = document.querySelector('form');
             const progress = document.getElementById('form-progress');
-            const inputs = form.querySelectorAll('input, textarea');
+            const inputs = form.querySelectorAll('input, textarea, select');
             const submitBtn = form.querySelector('button[type="submit"]');
 
             // Progress tracking

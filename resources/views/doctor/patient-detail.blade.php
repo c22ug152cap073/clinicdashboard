@@ -64,12 +64,6 @@
         <p class="text-muted m-0">In-depth clinical evaluation for {{ $patient->name }}</p>
     </div>
     <div class="d-flex gap-2">
-        <a href="{{ route('doctor.patient.report', $patient->id) }}?print=true" target="_blank" class="btn btn-outline-primary rounded-pill px-4 fw-bold shadow-sm">
-            <i class="bi bi-printer-fill me-1"></i> Print Page
-        </a>
-        <span class="status-badge-live {{ $patient->is_completed ? 'badge-completed' : 'badge-pending' }}">
-            ● {{ $patient->is_completed ? 'Finished' : 'Consultation Ongoing' }}
-        </span>
         <button type="button" onclick="document.getElementById('clinicalNotesForm').submit()" class="btn rounded-pill px-4 fw-bold shadow-sm" style="background: linear-gradient(135deg, #0ea5e9, #38bdf8); color: white; border: none;">
             Save Changes
         </button>

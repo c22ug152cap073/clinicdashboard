@@ -16,7 +16,13 @@ class Branch extends Model
         'lat',
         'lng',
         'phone',
+        'phone_numbers',
         'email',
+        'direction_url',
         'color'
+    ];
+
+    protected $casts = [
+        'phone_numbers' => 'array'
     ];
 }

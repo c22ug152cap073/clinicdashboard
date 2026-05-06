@@ -313,8 +313,11 @@
                 <a href="{{ route('doctor.dashboard') }}" class="nav-link-custom {{ request()->routeIs('doctor.dashboard') ? 'active' : '' }}">
                     <i class="bi bi-person-badge-fill"></i> Physician Portal
                 </a>
-                <a href="{{ route('admin.patients.index') }}" class="nav-link-custom {{ request()->routeIs('admin.patients.*') ? 'active' : '' }}">
+                <a href="{{ route('admin.patients.index') }}" class="nav-link-custom {{ request()->routeIs('admin.patients.index') ? 'active' : '' }}">
                     <i class="bi bi-file-earmark-medical-fill"></i> Patient Records
+                </a>
+                <a href="{{ route('admin.patients.booked') }}" class="nav-link-custom {{ request()->routeIs('admin.patients.booked') ? 'active' : '' }}">
+                    <i class="bi bi-calendar-check-fill"></i> Booked Patients
                 </a>
                 <a href="{{ route('admin.settings.index') }}" class="nav-link-custom {{ request()->routeIs('admin.settings.*') ? 'active' : '' }}">
                     <i class="bi bi-gear-fill"></i> Clinic Settings
@@ -409,12 +412,15 @@
         { name: 'Staff Members', url: "{{ route('admin.staff.index') }}", icon: 'bi-people-fill', keywords: ['staff', 'doctors', 'nurses', 'employees', 'management'], roles: ['admin'] },
         { name: 'Physician Portal', url: "{{ route('doctor.dashboard') }}", icon: 'bi-person-badge-fill', keywords: ['physician', 'doctor', 'doctor home'], roles: ['admin', 'doctor'] },
         { name: 'My Patients', url: "{{ route('doctor.patients') }}", icon: 'bi-people-fill', keywords: ['my patients', 'patients list'], roles: ['admin', 'doctor'] },
+        { name: 'Booked Patients', url: "{{ route('admin.patients.booked') }}", icon: 'bi-calendar-check-fill', keywords: ['booked', 'scheduled', 'appointments'], roles: ['admin'] },
         { name: 'Medical Records', url: "{{ route('admin.patients.index') }}", icon: 'bi-file-earmark-medical-fill', keywords: ['records', 'medical', 'patients', 'history'], roles: ['admin', 'doctor', 'receptionist'] },
         { name: 'System Settings', url: "{{ route('admin.settings.index') }}", icon: 'bi-gear-fill', keywords: ['settings', 'system', 'clinic', 'config'], roles: ['admin'] },
         { name: 'Doctor Availability', url: "{{ route('receptionist.doctors.index') }}", icon: 'bi-calendar2-check-fill', keywords: ['availability', 'calendar', 'schedule'], roles: ['admin', 'receptionist'] }
     ];
 
     let selectedIndex = -1;
+    // Global Search Bridge
+    window.pageSearchHandler = null;
 
     document.addEventListener('DOMContentLoaded', function() {
         const input = document.getElementById('pageSearch');
@@ -453,17 +459,17 @@
             const activeItem = resultsContainer.querySelector('.search-result-item.active');
             if (activeItem) {
                 window.location.href = activeItem.href;
-            } else if (query.length > 0) {
-                // If no dropdown item selected, but there are results, take the first one
-                const firstItem = resultsContainer.querySelector('.search-result-item');
-                if (firstItem) {
-                    window.location.href = firstItem.href;
-                }
+                return;
+            } else if (window.pageSearchHandler) {
+                // If on a searchable page, Enter triggers the database search
+                window.pageSearchHandler(query);
+                resultsContainer.style.display = 'none';
+                return;
             }
             return;
         }
 
-        // Filter global pages
+        // Filter global pages for dropdown
         const userRole = "{{ auth()->user()->role }}";
         const matches = dashboardPages.filter(page => {
             return page.roles.includes(userRole) && 
@@ -471,7 +477,7 @@
                     page.keywords.some(k => k.includes(query)));
         });
 
-        // Show results
+        // Show navigation results
         if (query.length > 1 && matches.length > 0) {
             resultsContainer.innerHTML = matches.map((page, index) => `
                 <a href="${page.url}" class="search-result-item" data-index="${index}">
@@ -485,8 +491,17 @@
             resultsContainer.style.display = 'none';
         }
 
-        // Also filter current page content
-        filterPageContent(query);
+        // Real-time dynamic search
+        if (window.pageSearchHandler) {
+            // Debounce database search
+            clearTimeout(window.searchDebounce);
+            window.searchDebounce = setTimeout(() => {
+                window.pageSearchHandler(query);
+            }, 400);
+        } else {
+            // Fallback to client-side filtering
+            filterPageContent(query);
+        }
     }
 
     function updateSelection() {

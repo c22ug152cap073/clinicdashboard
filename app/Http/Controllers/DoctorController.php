@@ -48,8 +48,11 @@ class DoctorController extends Controller
                      ? (int) $request->get('per_page')
                      : 15;
 
+        $patients = $query->where('is_completed', true)->paginate($perPage)->withQueryString();
+
         return view('doctor.patients', [
-            'patients' => $query->paginate($perPage)->withQueryString(),
+            'patients' => $patients,
+            'totalCompleted' => Patient::where('doctor_id', $request->user()->id)->where('is_completed', true)->count(),
         ]);
     }
 

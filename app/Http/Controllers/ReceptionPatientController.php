@@ -15,6 +15,12 @@ class ReceptionPatientController extends Controller
 {
     public function store(Request $request): RedirectResponse
     {
+        // Normalize phone: remove non-numeric characters for consistent duplicate checking
+        if ($request->filled('phone')) {
+            $normalizedPhone = preg_replace('/[^0-9+]/', '', $request->phone);
+            $request->merge(['phone' => $normalizedPhone]);
+        }
+
         $rules = [
             'patient_type' => 'required|in:new,old,online',
             'health_problem' => 'required|string|max:5000',
@@ -24,7 +30,7 @@ class ReceptionPatientController extends Controller
         if ($request->input('patient_type') === 'new') {
             $rules['name'] = 'required|string|max:255';
             $rules['phone'] = 'required|string|max:20';
-            $rules['email'] = 'required|email|max:255|unique:patients,email';
+            $rules['email'] = 'required|email|max:255'; // Removed unique:patients,email to handle manually
             $rules['age'] = 'required|integer|min:0|max:150';
         } else {
             $rules['patient_id'] = 'required|string|max:255';
@@ -64,15 +70,32 @@ class ReceptionPatientController extends Controller
                     $patient->update(['report_file' => $reports]);
                 }
 
+                // Create a corresponding Appointment record for centralization
+                $appointment = \App\Models\Appointment::create([
+                    'patient_id' => $patient->id,
+                    'patient_uid' => $patient->patient_uid,
+                    'patient_name' => $patient->name,
+                    'phone' => $patient->phone,
+                    'email' => $patient->email,
+                    'age' => $patient->age,
+                    'status' => \App\Models\Appointment::STATUS_WAITING,
+                    'appointment_date' => now()->toDateString(),
+                    'appointment_time' => now()->format('H:i'),
+                    'notes' => $validated['health_problem'],
+                ]);
+
                 if ($patient->email) {
                     try {
-                        \Illuminate\Support\Facades\Mail::to($patient->email)->send(new \App\Mail\PatientBooked($patient));
+                        \Illuminate\Support\Facades\Mail::to($patient->email)->send(new \App\Mail\PatientBooked($appointment));
                     } catch (\Exception $e) {
                         \Log::error("Mail sending failed for patient {$patient->id}: " . $e->getMessage());
                     }
                 }
             } else {
-                $nextUid = (int) \App\Models\Patient::max('patient_uid') + 1;
+                // Check if patient already exists even if registered as 'new'
+                $existingPatient = \App\Models\Patient::findByContact($validated['phone'], $validated['email']);
+                $nextUid = $existingPatient ? $existingPatient->patient_uid : ((int) \App\Models\Patient::max('patient_uid') + 1);
+
                 $newPatient = Patient::create([
                     'patient_uid' => $nextUid,
                     'name' => $validated['name'],
@@ -85,6 +108,21 @@ class ReceptionPatientController extends Controller
                     'booking_status' => 'waiting'
                 ]);
 
+                // Create a corresponding Appointment record for centralization
+                \App\Models\Appointment::create([
+                    'patient_id' => $newPatient->id,
+                    'patient_uid' => $newPatient->patient_uid,
+                    'patient_name' => $newPatient->name,
+                    'phone' => $newPatient->phone,
+                    'email' => $newPatient->email,
+                    'age' => $newPatient->age,
+                    'gender' => $request->input('gender', 'Other'),
+                    'appointment_date' => now()->toDateString(),
+                    'appointment_time' => now()->format('H:i'),
+                    'status' => \App\Models\Appointment::STATUS_WAITING,
+                    'notes' => $validated['health_problem'],
+                ]);
+
                 if ($request->hasFile('report_files')) {
                     $reports = [];
                     foreach ($request->file('report_files') as $file) {
@@ -95,7 +133,9 @@ class ReceptionPatientController extends Controller
 
                 if ($newPatient->email) {
                     try {
-                        \Illuminate\Support\Facades\Mail::to($newPatient->email)->send(new \App\Mail\PatientBooked($newPatient));
+                        // Find the appointment we just created at line 92
+                        $appointment = \App\Models\Appointment::where('patient_id', $newPatient->id)->latest()->first();
+                        \Illuminate\Support\Facades\Mail::to($newPatient->email)->send(new \App\Mail\PatientBooked($appointment));
                     } catch (\Exception $e) {
                         \Log::error("Mail sending failed for patient {$newPatient->id}: " . $e->getMessage());
                     }
@@ -110,9 +150,28 @@ class ReceptionPatientController extends Controller
         if ($decision === 'final_confirm') {
             $request->validate([
                 'doctor_id' => 'required|exists:users,id',
+                'booking_session' => 'required|in:morning,afternoon,evening',
             ]);
 
             $doctorId = $request->input('doctor_id');
+            $session = $request->input('booking_session');
+            $doctor = \App\Models\User::find($doctorId);
+
+            // VALIDATION: Ensure doctor is available for this session
+            $sessionField = 'available_' . $session;
+            if (!$doctor->$sessionField) {
+                // Find alternative doctors for THIS session
+                $alternatives = \App\Models\User::where('role', 'doctor')
+                    ->where('is_available', true)
+                    ->where($sessionField, true)
+                    ->get();
+
+                return redirect()->back()
+                    ->withInput()
+                    ->with('error', 'Dr. ' . $doctor->name . ' is not available for the ' . ucfirst($session) . ' session.')
+                    ->with('availableDoctors', $alternatives) // Provide alternatives
+                    ->with('show_assignment', true);
+            }
 
             if ($request->input('patient_type') === 'old') {
                 $oldRecord = $this->resolvePatientByIdOrUid($validated['patient_id']);
@@ -124,7 +183,7 @@ class ReceptionPatientController extends Controller
                     'age'            => $oldRecord->age,
                     'health_problem' => $validated['health_problem'],
                     'doctor_id'      => $doctorId,
-                    'booking_session' => $validated['booking_session'] ?? 'morning',
+                    'booking_session' => $request->input('booking_session', 'morning'),
                     'status'         => 'booked',
                     'booking_status' => 'booked',
                     'is_completed'   => false,
@@ -147,23 +206,50 @@ class ReceptionPatientController extends Controller
                     }
                 }
             } else {
-                // Check if this was an online booking
+                // Check if this was an online booking (from Appointment model)
                 if ($request->filled('booking_id')) {
-                    $newPatient = Patient::findOrFail($request->booking_id);
-                    $newPatient->update([
-                        'patient_uid' => $newPatient->patient_uid ?: $newPatient->id,
-                        'name' => $validated['name'],
-                        'phone' => $validated['phone'],
-                        'email' => $validated['email'],
-                        'age' => $validated['age'],
-                        'health_problem' => $validated['health_problem'],
+                    $appointment = \App\Models\Appointment::findOrFail($request->booking_id);
+                    
+                    // Update the selected Appointment
+                    $appointment->update([
                         'doctor_id' => $doctorId,
-                        'booking_session' => $validated['booking_session'] ?? 'morning',
-                        'status' => 'booked',
-                        'booking_status' => 'booked'
+                        'status' => \App\Models\Appointment::STATUS_WAITING, // Moved to waiting room
+                    ]);
+
+                    // CLEAR DUPLICATES: Mark all other 'booked' appointments for the same phone/date as cancelled
+                    \App\Models\Appointment::where('phone', $appointment->phone)
+                        ->where('appointment_date', $appointment->appointment_date)
+                        ->where('status', \App\Models\Appointment::STATUS_BOOKED)
+                        ->where('id', '!=', $appointment->id)
+                        ->update(['status' => \App\Models\Appointment::STATUS_CANCELLED]);
+
+                    // Find the patient record linked to this appointment
+                    $patientRecord = \App\Models\Patient::where('phone', $appointment->phone)->first();
+
+                    // Create/Update the visit record (Patient model)
+                    $newPatient = Patient::create([
+                        'patient_uid'    => $patientRecord ? ($patientRecord->patient_uid ?: $patientRecord->id) : ((int) \App\Models\Patient::max('patient_uid') + 1),
+                        'appointment_id' => $appointment->id,
+                        'name'           => $appointment->patient_name,
+                        'phone'          => $appointment->phone,
+                        'email'          => $appointment->email,
+                        'age'            => $appointment->age,
+                        'gender'         => $appointment->gender,
+                        'branch_id'      => $appointment->branch_id,
+                        'appointment_date' => $appointment->appointment_date,
+                        'appointment_time' => $appointment->appointment_time,
+                        'health_problem' => $appointment->notes ?: $validated['health_problem'],
+                        'doctor_id'      => $doctorId,
+                        'booking_session' => $request->input('booking_session', 'morning'),
+                        'status'         => 'booked',
+                        'booking_status' => 'booked',
+                        'is_completed'   => false,
                     ]);
                 } else {
-                    $nextUid = (int) \App\Models\Patient::max('patient_uid') + 1;
+                    // Walk-in Final Confirmation
+                    $existingPatient = \App\Models\Patient::findByContact($validated['phone'], $validated['email']);
+                    $nextUid = $existingPatient ? $existingPatient->patient_uid : ((int) \App\Models\Patient::max('patient_uid') + 1);
+
                     $newPatient = Patient::create([
                         'patient_uid'    => $nextUid,
                         'name'           => $validated['name'],
@@ -172,9 +258,25 @@ class ReceptionPatientController extends Controller
                         'age'            => $validated['age'],
                         'health_problem' => $validated['health_problem'],
                         'doctor_id' => $doctorId,
-                        'booking_session' => $validated['booking_session'] ?? 'morning',
+                        'booking_session' => $request->input('booking_session', 'morning'),
                         'status' => 'booked',
                         'booking_status' => 'booked'
+                    ]);
+
+                    // Create a corresponding Appointment record for centralization
+                    \App\Models\Appointment::create([
+                        'patient_id' => $newPatient->id,
+                        'patient_uid' => $newPatient->patient_uid,
+                        'patient_name' => $newPatient->name,
+                        'phone' => $newPatient->phone,
+                        'email' => $newPatient->email,
+                        'age' => $newPatient->age,
+                        'gender' => $request->input('gender', 'Other'),
+                        'doctor_id' => $doctorId,
+                        'appointment_date' => now()->toDateString(),
+                        'appointment_time' => now()->format('H:i'),
+                        'status' => \App\Models\Appointment::STATUS_BOOKED,
+                        'notes' => $validated['health_problem'],
                     ]);
                 }
 
@@ -183,7 +285,6 @@ class ReceptionPatientController extends Controller
                     foreach ($request->file('report_files') as $file) {
                         $reports[] = $file->store('reports', 'public');
                     }
-                    // For online bookings (update case), merge with existing if any
                     if (isset($newPatient)) {
                         $existing = is_array($newPatient->report_file) ? $newPatient->report_file : [];
                         $newPatient->update(['report_file' => array_merge($existing, $reports)]);
@@ -208,13 +309,9 @@ class ReceptionPatientController extends Controller
         // STEP 1: SHOW DOCTOR ASSIGNMENT OPTIONS
         $symptoms = strtolower($validated['health_problem']);
 
-        // Find ALL available doctors based on session
-        $session = $request->input('booking_session', 'morning');
-        $sessionField = 'available_' . $session;
-
+        // Find ALL on-duty doctors (Session filtering will happen in the UI after selection)
         $availableDoctors = \App\Models\User::where('role', 'doctor')
             ->where('is_available', true)
-            ->where($sessionField, true)
             ->get();
 
         if ($availableDoctors->isEmpty()) {
@@ -440,32 +537,35 @@ class ReceptionPatientController extends Controller
 
     public function checkNewAppointments()
     {
-        // Get the latest patient with status 'pending' (submitted online)
-        $latest = Patient::where('booking_status', 'pending')->latest()->first();
-        $count = Patient::where('booking_status', 'pending')->count();
+        // Get the latest appointment from the unified system
+        $latest = \App\Models\Appointment::where('status', \App\Models\Appointment::STATUS_BOOKED)->latest()->first();
+        $count = \App\Models\Appointment::where('status', \App\Models\Appointment::STATUS_BOOKED)->count();
 
         return response()->json([
             'latest_id' => $latest ? $latest->id : 0,
-            'latest_name' => $latest ? $latest->name : '',
+            'latest_name' => $latest ? $latest->patient_name : '',
             'count' => $count
         ]);
     }
 
     public function cancelOnlineBooking(Request $request, $id)
     {
-        $patient = Patient::findOrFail($id);
+        $appointment = \App\Models\Appointment::findOrFail($id);
 
         $reason = $request->input('reason', 'Cancelled by clinic.');
 
-        $patient->update([
-            'booking_status' => 'cancelled',
-            'cancellation_reason' => $reason
+        $appointment->update([
+            'status' => \App\Models\Appointment::STATUS_CANCELLED,
+            'notes' => ($appointment->notes ? $appointment->notes . "\n" : "") . "Cancellation Reason: " . $reason
         ]);
 
-        if ($patient->email) {
+        if ($appointment->email) {
             try {
-                // Pass the reason to the mail if possible
-                \Illuminate\Support\Facades\Mail::to($patient->email)->send(new \App\Mail\AppointmentStatusUpdated($patient, 'cancelled', null, $reason));
+                // Find the patient record to pass to the mailable
+                $patient = \App\Models\Patient::where('phone', $appointment->phone)->first();
+                if ($patient) {
+                    \Illuminate\Support\Facades\Mail::to($appointment->email)->send(new \App\Mail\AppointmentStatusUpdated($patient, 'cancelled', null, $reason));
+                }
             } catch (\Exception $e) {
                 \Log::error("Cancellation mail failed: " . $e->getMessage());
             }
@@ -475,7 +575,7 @@ class ReceptionPatientController extends Controller
             return response()->json(['success' => true]);
         }
 
-        return redirect()->back()->with('status', 'Online booking for ' . $patient->name . ' has been cancelled and patient notified.');
+        return redirect()->back()->with('status', 'Online booking for ' . $appointment->patient_name . ' has been cancelled and patient notified.');
     }
 
     /**

@@ -14,6 +14,10 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
 
+// Verification Routes
+Route::post('/verify/send-otp', [VerificationController::class, 'sendOtp'])->name('verify.send-otp');
+Route::post('/verify/check-otp', [VerificationController::class, 'verifyOtp'])->name('verify.check-otp');
+
 // (Removed verify.page)
 
 
@@ -137,6 +141,7 @@ Route::middleware('auth')->group(function (): void {
 
     Route::prefix('admin/patients')->middleware('staff:admin|doctor|receptionist')->group(function () {
         Route::get('/',           [AdminPatientController::class, 'index'])->name('admin.patients.index');
+        Route::get('/booked',     [AdminPatientController::class, 'booked'])->name('admin.patients.booked');
         Route::get('/export-excel',[AdminPatientController::class, 'exportExcel'])->name('admin.patients.export.excel');
         Route::get('/export-pdf',  [AdminPatientController::class, 'exportPdf'])->name('admin.patients.export.pdf');
         Route::get('/{id}/edit',  [AdminPatientController::class, 'edit'])->name('admin.patients.edit');
@@ -163,6 +168,13 @@ Route::middleware('auth')->group(function (): void {
     Route::prefix('admin/settings')->middleware('staff:admin')->group(function () {
         Route::get('/',  [\App\Http\Controllers\AdminSettingsController::class, 'index'])->name('admin.settings.index');
         Route::post('/', [\App\Http\Controllers\AdminSettingsController::class, 'update'])->name('admin.settings.update');
+    });
+
+    Route::prefix('admin/branches')->middleware('staff:admin')->group(function () {
+        Route::get('/',       [\App\Http\Controllers\AdminBranchController::class, 'index'])->name('admin.branches.index');
+        Route::post('/',      [\App\Http\Controllers\AdminBranchController::class, 'store'])->name('admin.branches.store');
+        Route::put('/{branch}', [\App\Http\Controllers\AdminBranchController::class, 'update'])->name('admin.branches.update');
+        Route::delete('/{branch}', [\App\Http\Controllers\AdminBranchController::class, 'destroy'])->name('admin.branches.destroy');
     });
 
 });

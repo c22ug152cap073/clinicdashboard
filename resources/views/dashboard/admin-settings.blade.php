@@ -92,24 +92,52 @@
                     <h4 class="fw-bold m-0">Clinic Locations & Network</h4>
                     <p class="text-muted small m-0">Interactive map of head office and branch locations.</p>
                 </div>
-                <button class="btn btn-sm rounded-pill px-3" style="background: #e0f2fe; color: #0ea5e9; border: 1px solid #bae6fd;" onclick="alert('Branch management module loading...')">
-                    <i class="bi bi-plus-lg me-1"></i> Add Branch
-                </button>
+                <a href="{{ route('admin.branches.index') }}" class="btn btn-sm rounded-pill px-3" style="background: #e0f2fe; color: #0ea5e9; border: 1px solid #bae6fd; text-decoration: none;">
+                    <i class="bi bi-gear-fill me-1"></i> Manage Branches
+                </a>
             </div>
 
             <div id="clinicMap" style="height: 450px; border-radius: 20px; border: 1px solid #e2e8f0;"></div>
 
-            <div class="row mt-4 g-3">
+            <div class="row mt-4 g-4">
                 @foreach($branches as $branch)
                     <div class="col-md-4">
-                        <div class="p-3 rounded-4 border h-100" style="background: #f0f9ff; border-color: #bae6fd !important;">
-                            <div class="d-flex align-items-center gap-2 mb-2">
-                                <div style="width: 12px; height: 12px; border-radius: 50%; background: {{ $branch->color }}"></div>
-                                <h6 class="fw-bold m-0">{{ $branch->name }}</h6>
+                        <div class="branch-card-modern">
+                            <div class="branch-card-header">
+                                <div class="branch-icon-wrapper" style="background: {{ $branch->color }}20;">
+                                    <i class="bi bi-buildings" style="color: {{ $branch->color }};"></i>
+                                </div>
+                                <div class="branch-badge-mini">{{ $branch->type }}</div>
                             </div>
-                            <p class="text-muted small mb-1"><i class="bi bi-geo-alt-fill me-1"></i> {{ $branch->address }}</p>
-                            <p class="text-muted small m-0"><i class="bi bi-telephone-fill me-1"></i> {{ $branch->phone ?: 'No contact provided' }}</p>
-                            <div class="badge bg-white text-dark border mt-2 px-3">{{ $branch->type }}</div>
+                            
+                            <h5 class="branch-name">{{ $branch->name }}</h5>
+                            
+                            <div class="branch-info-item">
+                                <i class="bi bi-geo-alt"></i>
+                                <span>{{ $branch->address }}</span>
+                            </div>
+                            
+                            @if($branch->phone_numbers && count($branch->phone_numbers) > 0)
+                                <div class="branch-info-item">
+                                    <i class="bi bi-telephone"></i>
+                                    <span>{{ $branch->phone_numbers[0] }}</span>
+                                </div>
+                            @elseif($branch->phone)
+                                <div class="branch-info-item">
+                                    <i class="bi bi-telephone"></i>
+                                    <span>{{ $branch->phone }}</span>
+                                </div>
+                            @endif
+
+                            <div class="branch-card-footer">
+                                <div class="branch-status">
+                                    <span class="status-dot" style="background: {{ $branch->color }};"></span>
+                                    <span>Active</span>
+                                </div>
+                                <a href="{{ route('admin.branches.index') }}" class="btn-edit-mini">
+                                    <i class="bi bi-pencil-square"></i>
+                                </a>
+                            </div>
                         </div>
                     </div>
                 @endforeach
@@ -132,6 +160,97 @@
         font-weight: 800;
         font-size: 10px;
         box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+    .form-label-modern { color: #0ea5e9; font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; margin-bottom: .35rem; display: block; }
+    .form-control-modern { background: #f0f9ff; border: 1.5px solid #bae6fd; border-radius: 12px; padding: .75rem 1rem; font-size: .95rem; }
+
+    /* Branch Card Modern Styling */
+    .branch-card-modern {
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 20px;
+        padding: 1.5rem;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        position: relative;
+        overflow: hidden;
+    }
+    .branch-card-modern:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 20px 25px -5px rgba(14, 165, 233, 0.1), 0 8px 10px -6px rgba(14, 165, 233, 0.1);
+        border-color: #bae6fd;
+    }
+    .branch-card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 1.25rem;
+    }
+    .branch-icon-wrapper {
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.25rem;
+    }
+    .branch-badge-mini {
+        font-size: 0.65rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        background: #f1f5f9;
+        color: #64748b;
+        padding: 0.25rem 0.75rem;
+        border-radius: 999px;
+    }
+    .branch-name {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: #1e293b;
+        margin-bottom: 1rem;
+    }
+    .branch-info-item {
+        display: flex;
+        gap: 0.75rem;
+        margin-bottom: 0.75rem;
+        font-size: 0.85rem;
+        color: #64748b;
+    }
+    .branch-info-item i {
+        color: #0ea5e9;
+        font-size: 1rem;
+    }
+    .branch-card-footer {
+        margin-top: auto;
+        padding-top: 1.25rem;
+        border-top: 1px solid #f1f5f9;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    .branch-status {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: #64748b;
+    }
+    .status-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+    }
+    .btn-edit-mini {
+        color: #94a3b8;
+        transition: color 0.2s;
+    }
+    .btn-edit-mini:hover {
+        color: #0ea5e9;
     }
 </style>
 @endpush

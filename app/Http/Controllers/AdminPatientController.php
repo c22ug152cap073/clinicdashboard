@@ -51,6 +51,30 @@ class AdminPatientController extends Controller
     }
 
     /**
+     * Dedicated view for patients with 'booked' status.
+     */
+    public function booked(Request $request): View
+    {
+        $query = Patient::where('booking_status', 'booked')->latest();
+
+        if ($search = $request->get('search')) {
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                  ->orWhere('phone', 'like', "%{$search}%")
+                  ->orWhere('email', 'like', "%{$search}%");
+            });
+        }
+
+        $perPage  = in_array((int) $request->get('per_page'), [5, 10, 15, 25, 50])
+                     ? (int) $request->get('per_page')
+                     : 15;
+        $patients = $query->paginate($perPage)->withQueryString();
+        $doctors  = User::where('role', 'doctor')->orderBy('name')->get();
+
+        return view('admin.patients.booked', compact('patients', 'doctors'));
+    }
+
+    /**
      * Show the admin edit form for a patient.
      */
     public function edit($id): View

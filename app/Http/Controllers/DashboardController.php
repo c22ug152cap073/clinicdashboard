@@ -67,16 +67,18 @@ class DashboardController extends Controller
             });
         }
 
-        // Status Filter
+        // Status Filter - Default to pending if not specified
         if ($request->filled('status')) {
             if ($request->status === 'completed') {
                 $query->where('is_completed', true);
             } elseif ($request->status === 'pending') {
                 $query->where('is_completed', false);
             }
+        } else {
+            $query->where('is_completed', false);
         }
 
-        return view('dashboard.doctor', [
+        $data = [
             'user' => $doctor,
             'patients' => Patient::where('doctor_id', $doctor->id)
                 ->where('is_completed', false)
@@ -84,18 +86,30 @@ class DashboardController extends Controller
                 ->get(),
             'totalAssigned' => Patient::where('doctor_id', $doctor->id)->count(),
             'history' => $query->latest()->paginate($perPage)->withQueryString(),
-        ]);
+        ];
+
+        if ($request->ajax()) {
+            return view('dashboard.partials.doctor_table', $data);
+        }
+
+        return view('dashboard.doctor', $data);
     }
 
     public function receptionist(Request $request): View
     {
         $nextPatientId = (int) \App\Models\Patient::max('patient_uid') + 1;
-        $onlineBookings = Patient::where('booking_status', 'pending')->latest()->get();
+        
+        // Fetch new online bookings from the unified Appointment system
+        $onlineBookings = \App\Models\Appointment::with(['patient', 'branch'])
+            ->where('status', \App\Models\Appointment::STATUS_BOOKED)
+            ->latest()
+            ->get();
 
         return view('dashboard.receptionist', [
             'user' => $request->user(),
             'nextPatientId' => $nextPatientId,
             'onlineBookings' => $onlineBookings,
+            'doctors' => \App\Models\User::where('role', 'doctor')->get(),
         ]);
     }
 

@@ -18,6 +18,10 @@ use Illuminate\Database\Eloquent\Model;
     'is_completed',
     'is_phone_verified',
     'is_email_verified',
+    'gender',
+    'branch_id',
+    'appointment_date',
+    'appointment_time',
 ])]
 class Patient extends Model
 {
@@ -29,6 +33,7 @@ class Patient extends Model
 
     protected $fillable = [
         'patient_uid',
+        'appointment_id',
         'name',
         'phone',
         'email',
@@ -47,6 +52,10 @@ class Patient extends Model
         'report_file',
         'is_phone_verified',
         'is_email_verified',
+        'gender',
+        'branch_id',
+        'appointment_date',
+        'appointment_time',
     ];
 
     protected $casts = [
@@ -56,5 +65,28 @@ class Patient extends Model
         'is_completed' => 'boolean',
         'is_phone_verified' => 'boolean',
         'is_email_verified' => 'boolean',
+        'appointment_date' => 'date',
     ];
+
+    public function branch()
+    {
+        return $this->belongsTo(Branch::class);
+    }
+
+    public function appointment()
+    {
+        return $this->belongsTo(Appointment::class);
+    }
+
+    /**
+     * Find an existing patient by phone or email.
+     */
+    public static function findByContact($phone, $email = null)
+    {
+        $query = self::where('phone', $phone);
+        if ($email) {
+            $query->orWhere('email', $email);
+        }
+        return $query->first();
+    }
 }

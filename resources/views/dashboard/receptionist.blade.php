@@ -265,32 +265,7 @@
             @csrf
             <input type="hidden" name="patient_type" id="patient_type" value="{{ $pType }}">
 
-            <div class="mb-4" id="sessionSelectionSection" style="display: {{ $pType === 'online' ? 'none' : 'block' }};">
-                <label for="booking_session" class="form-label-modern">Consultation Session</label>
-                <div class="d-flex gap-3">
-                    <div class="flex-grow-1">
-                        <input type="radio" class="btn-check" name="booking_session" id="session_morning" value="morning" {{ old('booking_session', 'morning') === 'morning' ? 'checked' : '' }} checked>
-                        <label class="session-btn-custom w-100 fw-bold" for="session_morning">
-                            <i class="bi bi-sun-fill d-block fs-3 mb-2"></i>
-                            Morning
-                        </label>
-                    </div>
-                    <div class="flex-grow-1">
-                        <input type="radio" class="btn-check" name="booking_session" id="session_afternoon" value="afternoon" {{ old('booking_session') === 'afternoon' ? 'checked' : '' }}>
-                        <label class="session-btn-custom w-100 fw-bold" for="session_afternoon">
-                            <i class="bi bi-brightness-high-fill d-block fs-3 mb-2"></i>
-                            Afternoon
-                        </label>
-                    </div>
-                    <div class="flex-grow-1">
-                        <input type="radio" class="btn-check" name="booking_session" id="session_evening" value="evening" {{ old('booking_session') === 'evening' ? 'checked' : '' }}>
-                        <label class="session-btn-custom w-100 fw-bold" for="session_evening">
-                            <i class="bi bi-moon-stars-fill d-block fs-3 mb-2"></i>
-                            Evening
-                        </label>
-                    </div>
-                </div>
-            </div>
+            {{-- Consultation Session was here, moved to Step 2 --}}
 
             @if(!session('show_assignment') && !session('no_doctor_available'))
 
@@ -312,7 +287,7 @@
                 </div>
 
                 <div class="row g-3 mb-4">
-                    <div class="col-md-5">
+                    <div class="col-md-4">
                         <label for="phone" class="form-label-modern">Phone Number</label>
                         <div class="input-group-modern">
                             <i class="bi bi-telephone-fill"></i>
@@ -321,7 +296,7 @@
                         </div>
                         @error('phone')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
                     </div>
-                    <div class="col-md-5">
+                    <div class="col-md-4">
                         <label for="email" class="form-label-modern">Email Address</label>
                         <div class="input-group-modern">
                             <i class="bi bi-envelope-fill"></i>
@@ -339,9 +314,21 @@
                         </div>
                         @error('age')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
                     </div>
+                    <div class="col-md-2">
+                        <label for="gender" class="form-label-modern">Gender</label>
+                        <div class="input-group-modern">
+                            <i class="bi bi-gender-ambiguous"></i>
+                            <select name="gender" id="gender" class="form-control form-control-modern @error('gender') is-invalid @enderror" required style="padding-left: 3.25rem;">
+                                <option value="Male" {{ old('gender') === 'Male' ? 'selected' : '' }}>Male</option>
+                                <option value="Female" {{ old('gender') === 'Female' ? 'selected' : '' }}>Female</option>
+                                <option value="Other" {{ old('gender') === 'Other' ? 'selected' : '' }}>Other</option>
+                            </select>
+                        </div>
+                        @error('gender')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
+                    </div>
                 </div>
                 <div class="mb-4" id="symptomsSection_new">
-                    <label for="symptoms_new" class="form-label-modern">Health Concern / Symptoms</label>
+                    <label for="symptoms_new" class="form-label-modern">Symptoms</label>
                     <div class="input-group-modern">
                         <i class="bi bi-chat-dots-fill" style="top: 1.5rem; transform: none;"></i>
                         <textarea class="form-control form-control-modern @error('health_problem') is-invalid @enderror"
@@ -395,45 +382,41 @@
                             <table class="table table-hover align-middle mb-0">
                                 <thead class="bg-light">
                                     <tr>
-                                        <th class="small fw-bold text-muted ps-3">Patient Name</th>
+                                        <th class="small fw-bold text-muted ps-3">ID</th>
+                                        <th class="small fw-bold text-muted">Patient Name</th>
                                         <th class="small fw-bold text-muted">Contact Info</th>
-                                        <th class="small fw-bold text-muted">Health Problem</th>
+                                        <th class="small fw-bold text-muted">Symptoms</th>
+                                        <th class="small fw-bold text-muted">Scheduling Date</th>
                                         <th class="small fw-bold text-muted text-end pe-3">Action</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     @forelse($onlineBookings as $booking)
                                     <tr>
-                                        <td class="ps-3 fw-bold">
-                                            {{ $booking->name }}
-                                            <div class="small text-muted">Age: {{ $booking->age }}</div>
+                                        <td class="ps-3 small fw-bold text-muted">
+                                            #{{ $booking->id }}
+                                        </td>
+                                        <td class="fw-bold">
+                                            {{ $booking->patient_name }}
+                                            <div class="small text-muted" style="font-size: 0.7rem;">Age: {{ $booking->age }} | {{ $booking->gender }}</div>
                                         </td>
                                         <td>
                                             <div class="small fw-semibold">{{ $booking->phone }}</div>
-                                            <div class="small text-muted">{{ $booking->email }}</div>
+                                            <div class="small text-muted" style="font-size: 0.7rem;">{{ $booking->email ?? 'No Email' }}</div>
                                         </td>
                                         <td>
-                                            <div class="small text-muted" style="max-width: 250px;">{{ $booking->health_problem }}</div>
+                                            <div class="small text-truncate" style="max-width: 150px;" title="{{ $booking->notes }}">
+                                                {{ $booking->notes ?: 'No symptoms described' }}
+                                            </div>
                                         </td>
                                         <td>
-                                            @php $reports = (array)$booking->report_file; @endphp
-                                            @if(count($reports) > 0)
-                                            <div class="d-flex flex-column gap-2">
-                                                @foreach($reports as $index => $file)
-                                                <a href="{{ asset('storage/' . $file) }}" target="_blank" class="report-badge-modern">
-                                                    <i class="bi bi-file-earmark-pdf-fill"></i>
-                                                    <span>Report #{{ $index + 1 }}</span>
-                                                    <i class="bi bi-eye ms-auto opacity-50"></i>
-                                                </a>
-                                                @endforeach
+                                            <div class="small fw-bold text-primary">{{ $booking->branch->name ?? 'Main Clinic' }}</div>
+                                            <div class="small text-muted" style="font-size: 0.7rem;">
+                                                <i class="bi bi-calendar-event me-1"></i>{{ $booking->appointment_date->format('d M Y') }}
+                                                <i class="bi bi-clock ms-2 me-1"></i>{{ date('H:i', strtotime($booking->appointment_time)) }}
                                             </div>
-                                            @else
-                                            <div class="no-report-badge">
-                                                <i class="bi bi-slash-circle"></i>
-                                                <span>No Reports</span>
-                                            </div>
-                                            @endif
                                         </td>
+
                                         <td class="pe-3 text-end">
                                             <div class="d-flex gap-2 justify-content-end">
                                                 <button type="button" class="btn btn-sm rounded-pill px-3 fw-bold text-white shadow-sm"
@@ -444,7 +427,7 @@
 
                                                 <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3 fw-bold shadow-sm"
                                                     style="font-size: 0.75rem; border-width: 2px;"
-                                                    onclick="cancelAppointment({{ $booking->id }}, '{{ $booking->name }}')">
+                                                    onclick="cancelAppointment({{ $booking->id }}, '{{ $booking->patient_name }}')">
                                                     Cancel
                                                 </button>
                                             </div>
@@ -484,6 +467,17 @@
                             </div>
                         </div>
 
+                        @if(session('error'))
+                        <div class="alert alert-danger border-0 shadow-sm rounded-4 mb-4 d-flex align-items-center">
+                            <i class="bi bi-exclamation-triangle-fill fs-4 me-3"></i>
+                            <div>
+                                <div class="fw-bold">Assignment Error</div>
+                                <div class="small">{{ session('error') }}</div>
+                                <div class="mt-1 small opacity-75">Please select an alternative doctor from the list below.</div>
+                            </div>
+                        </div>
+                        @endif
+
                         <div class="row g-3 mb-4">
                             <div class="col-md-4">
                                 <div class="p-3 bg-white border rounded-4 h-100">
@@ -507,8 +501,15 @@
                             $docName = is_array($doctor) ? $doctor['name'] : $doctor->name;
                             $docSpec = is_array($doctor) ? ($doctor['specialization'] ?? 'General') : ($doctor->specialization ?? 'General');
                             $docRec = is_array($doctor) ? ($doctor['is_recommended'] ?? false) : ($doctor->is_recommended ?? false);
+                            
+                            // Availability data for JS
+                            $morning = is_array($doctor) ? ($doctor['available_morning'] ?? false) : ($doctor->available_morning ?? false);
+                            $afternoon = is_array($doctor) ? ($doctor['available_afternoon'] ?? false) : ($doctor->available_afternoon ?? false);
+                            $evening = is_array($doctor) ? ($doctor['available_evening'] ?? false) : ($doctor->available_evening ?? false);
                             @endphp
-                            <label class="list-group-item list-group-item-action p-3 rounded-4 border {{ $docRec ? 'border-info' : '' }}" style="{{ $docRec ? 'background:#f0f9ff;' : '' }}">
+                            <label class="list-group-item list-group-item-action p-3 rounded-4 border {{ $docRec ? 'border-info' : '' }}" 
+                                   style="{{ $docRec ? 'background:#f0f9ff;' : '' }}"
+                                   onclick="showSessions({{ $morning ? 'true' : 'false' }}, {{ $afternoon ? 'true' : 'false' }}, {{ $evening ? 'true' : 'false' }})">
                                 <div class="d-flex align-items-center gap-3">
                                     <input class="form-check-input" type="radio" name="doctor_id" value="{{ $docId }}" required>
                                     <div class="flex-grow-1">
@@ -521,6 +522,26 @@
                                 </div>
                             </label>
                             @endforeach
+                        </div>
+
+                        <!-- MANUAL SESSION SELECTION (Always Visible) -->
+                        <div id="dynamicSessionSection" class="mb-4">
+                            <label class="form-label-modern mb-3">Consultation Session (Manual Assignment)</label>
+                            <div class="d-flex gap-2">
+                                <div class="flex-grow-1" id="wrap-morning">
+                                    <input type="radio" class="btn-check" name="booking_session" id="sess_morning" value="morning" {{ old('booking_session', 'morning') === 'morning' ? 'checked' : '' }}>
+                                    <label class="btn btn-outline-primary w-100 py-2 rounded-3 fw-bold" for="sess_morning">Morning</label>
+                                </div>
+                                <div class="flex-grow-1" id="wrap-afternoon">
+                                    <input type="radio" class="btn-check" name="booking_session" id="sess_afternoon" value="afternoon" {{ old('booking_session') === 'afternoon' ? 'checked' : '' }}>
+                                    <label class="btn btn-outline-primary w-100 py-2 rounded-3 fw-bold" for="sess_afternoon">Afternoon</label>
+                                </div>
+                                <div class="flex-grow-1" id="wrap-evening">
+                                    <input type="radio" class="btn-check" name="booking_session" id="sess_evening" value="evening" {{ old('booking_session') === 'evening' ? 'checked' : '' }}>
+                                    <label class="btn btn-outline-primary w-100 py-2 rounded-3 fw-bold" for="sess_evening">Evening</label>
+                                </div>
+                            </div>
+                            <small class="text-muted mt-2 d-block" id="availability-hint">Select a doctor to see their recommended sessions.</small>
                         </div>
 
                         <div class="d-grid gap-3">
@@ -539,8 +560,8 @@
                     <input type="hidden" name="email" value="{{ old('email') }}">
                     <input type="hidden" name="age" value="{{ old('age') }}">
                     <input type="hidden" name="patient_id" value="{{ old('patient_id') }}">
+                    <input type="hidden" name="booking_id" value="{{ old('booking_id') }}">
                     <input type="hidden" name="health_problem" value="{{ old('health_problem') }}">
-                    <input type="hidden" name="booking_session" value="{{ old('booking_session') }}">
                     <input type="hidden" name="patient_type" value="{{ old('patient_type') }}">
                     @endif
 
@@ -603,6 +624,55 @@
         });
     }
 
+    function showSessions(morning, afternoon, evening) {
+        const hint = document.getElementById('availability-hint');
+        if (hint) {
+            let availableText = "Doctor is available in: ";
+            let parts = [];
+            if (morning) parts.push("Morning");
+            if (afternoon) parts.push("Afternoon");
+            if (evening) parts.push("Evening");
+            hint.innerHTML = '<i class="bi bi-info-circle me-1"></i> ' + availableText + '<span class="fw-bold text-primary">' + parts.join(", ") + "</span>";
+        }
+
+        const mWrap = document.getElementById('wrap-morning');
+        const aWrap = document.getElementById('wrap-afternoon');
+        const eWrap = document.getElementById('wrap-evening');
+
+        const mBtn = mWrap.querySelector('label');
+        const aBtn = aWrap.querySelector('label');
+        const eBtn = eWrap.querySelector('label');
+
+        // Reset highlights
+        [mBtn, aBtn, eBtn].forEach(b => {
+            if(b) {
+                b.classList.remove('btn-primary');
+                b.classList.add('btn-outline-primary');
+                b.style.opacity = "0.4";
+            }
+        });
+
+        // Highlight available
+        if (morning && mBtn) { mBtn.style.opacity = "1"; }
+        if (afternoon && aBtn) { aBtn.style.opacity = "1"; }
+        if (evening && eBtn) { eBtn.style.opacity = "1"; }
+
+        // Select first available automatically if none checked or current is unavailable
+        const currentChecked = document.querySelector('input[name="booking_session"]:checked');
+        let shouldReset = !currentChecked;
+        if (currentChecked) {
+            if (currentChecked.value === 'morning' && !morning) shouldReset = true;
+            if (currentChecked.value === 'afternoon' && !afternoon) shouldReset = true;
+            if (currentChecked.value === 'evening' && !evening) shouldReset = true;
+        }
+
+        if (shouldReset) {
+            if (morning) document.getElementById('sess_morning').checked = true;
+            else if (afternoon) document.getElementById('sess_afternoon').checked = true;
+            else if (evening) document.getElementById('sess_evening').checked = true;
+        }
+    }
+
     // Initialize on page load
     document.addEventListener('DOMContentLoaded', function() {
         setPatientType('{{ $pType }}');
@@ -612,14 +682,14 @@
         // Switch to 'new' type logic for assignment but keep data
         setPatientType('new');
 
-        // Populate fields (Corrected IDs to match HTML)
-        document.getElementById('name').value = data.name;
+        // Populate fields
+        document.getElementById('name').value = data.patient_name;
         document.getElementById('phone').value = data.phone;
-        document.getElementById('email').value = data.email;
+        document.getElementById('email').value = data.email || '';
         document.getElementById('age').value = data.age;
-        document.getElementById('symptoms_new').value = data.health_problem;
+        document.getElementById('symptoms_new').value = data.notes || '';
 
-        // Store the original ID to mark it as triaged/booked later
+        // Store the original Appointment ID to mark it as triaged/booked later
         let bookingIdInput = document.getElementById('patient_id_hidden');
         if (!bookingIdInput) {
             bookingIdInput = document.createElement('input');
@@ -631,8 +701,8 @@
         bookingIdInput.value = data.id;
 
         Swal.fire({
-            title: 'Data Loaded',
-            text: 'Online booking data has been loaded into the form. Please assign a doctor.',
+            title: 'Appointment Loaded',
+            text: `Data for "${data.patient_name}" has been loaded. Please assign a doctor to continue.`,
             icon: 'success',
             timer: 2000,
             showConfirmButton: false
@@ -692,7 +762,7 @@
                             iconColor: '#0ea5e9'
                         }).then((result) => {
                             if (result.isConfirmed) {
-                                window.location.href = "{{ route('admin.patients.index') }}";
+                                window.location.href = "{{ route('receptionist.dashboard', ['type' => 'online']) }}";
                             }
                         });
                     }

@@ -330,16 +330,6 @@
                 </div>
             </div>
 
-            {{-- Completed toggle --}}
-            <label class="toggle-wrap" for="is_completed">
-                <input type="checkbox" id="is_completed" name="is_completed" value="1"
-                       @if(old('is_completed', $patient->is_completed)) checked @endif>
-                <span class="toggle-pill"></span>
-                <span>
-                    <div class="toggle-label">Mark as Completed</div>
-                    <div class="toggle-sub">Indicates the consultation is finished</div>
-                </span>
-            </label>
         </div>
     </div>
 

@@ -2,7 +2,7 @@
 
 namespace App\Mail;
 
-use App\Models\Patient;
+use App\Models\Appointment;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
@@ -11,14 +11,14 @@ class PatientBooked extends Mailable
 {
     use Queueable, SerializesModels;
 
-    public $patient;
+    public $appointment;
 
     /**
      * Create a new message instance.
      */
-    public function __construct(Patient $patient)
+    public function __construct(Appointment $appointment)
     {
-        $this->patient = $patient;
+        $this->appointment = $appointment;
     }
 
     /**
